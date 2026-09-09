@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>dotpi — Protocol-owned liquidity</title>
+<title>dotpi | Protocol-owned liquidity</title>
 <meta name="description" content="dotpi holds part of every trading fee back and buys the liquidity it trades on. The treasury keeps the positions, the fees those positions earn buy more, and everything the treasury holds is published on chain.">
 <link rel="canonical" href="https://fulldevstack2.github.io/dotpi/">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
@@ -10,7 +10,7 @@
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="dotpi">
-<meta property="og:title" content="dotpi — Protocol-owned liquidity">
+<meta property="og:title" content="dotpi | Protocol-owned liquidity">
 <meta property="og:description" content="The fee buys the pool. dotpi holds part of every trading fee back, buys the liquidity it trades on, and publishes everything the treasury holds.">
 <meta property="og:url" content="https://fulldevstack2.github.io/dotpi/">
 <meta property="og:image" content="https://fulldevstack2.github.io/dotpi/og.png">
@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="dotpi. The fee buys the pool.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="dotpi — Protocol-owned liquidity">
+<meta name="twitter:title" content="dotpi | Protocol-owned liquidity">
 <meta name="twitter:description" content="The fee buys the pool. dotpi holds part of every trading fee back and buys the liquidity it trades on.">
 <meta name="twitter:image" content="https://fulldevstack2.github.io/dotpi/og.png">
 <meta name="twitter:image:alt" content="dotpi. The fee buys the pool.">
@@ -34,7 +34,7 @@
 {"@context":"https://schema.org","@graph":[
  {"@type":"Organization","@id":"https://fulldevstack2.github.io/dotpi/#org","name":"dotpi","url":"https://fulldevstack2.github.io/dotpi/","description":"Protocol-owned liquidity. dotpi holds part of every trading fee back and buys the liquidity it trades on.","logo":{"@type":"ImageObject","url":"https://fulldevstack2.github.io/dotpi/favicon.svg"}},
  {"@type":"WebSite","@id":"https://fulldevstack2.github.io/dotpi/#site","name":"dotpi","url":"https://fulldevstack2.github.io/dotpi/","publisher":{"@id":"https://fulldevstack2.github.io/dotpi/#org"},"inLanguage":"en"},
- {"@type":"WebPage","@id":"https://fulldevstack2.github.io/dotpi/#page","url":"https://fulldevstack2.github.io/dotpi/","name":"dotpi — Protocol-owned liquidity","isPartOf":{"@id":"https://fulldevstack2.github.io/dotpi/#site"},"about":{"@id":"https://fulldevstack2.github.io/dotpi/#org"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://fulldevstack2.github.io/dotpi/og.png"}}
+ {"@type":"WebPage","@id":"https://fulldevstack2.github.io/dotpi/#page","url":"https://fulldevstack2.github.io/dotpi/","name":"dotpi | Protocol-owned liquidity","isPartOf":{"@id":"https://fulldevstack2.github.io/dotpi/#site"},"about":{"@id":"https://fulldevstack2.github.io/dotpi/#org"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://fulldevstack2.github.io/dotpi/og.png"}}
 ]}
 </script>
 
@@ -64,9 +64,10 @@
 <div class="boot" id="boot" role="status" aria-label="Loading">
   <div class="boot-inner">
     <svg class="boot-glyph" viewBox="0 0 132 72" aria-hidden="true" focusable="false"><use href="#dotpi-mark"/></svg>
-    <p class="boot-num"><b id="boot-count">0</b><i>%</i></p>
+    <p class="boot-num" id="boot-pi">3</p>
     <p class="boot-digits" id="boot-digits">3.14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745</p>
     <span class="boot-bar"><u id="boot-bar"></u></span>
+    <p class="boot-pct"><b id="boot-count">0</b>%</p>
   </div>
 </div>
 
@@ -103,7 +104,7 @@
     <p class="hero-lede">Most protocols pay outside suppliers to provide their liquidity. The trading fee goes out as those payments, and when the payments stop the liquidity goes with them. dotpi holds part of the fee back and buys the liquidity it trades on.</p>
     <p class="hero-sub">Scrolling this page turns the loop once.</p>
     <div class="hero-actions">
-      <a class="button lead" href="#beat-0"><span>Follow the loop</span></a>
+      <a class="button" href="#beat-0"><span>Follow the loop</span></a>
       <a class="button ghost" href="#beat-6"><span>See what we publish</span></a>
     </div>
   </div>
@@ -293,7 +294,7 @@
     <h2 id="tc" class="display" data-kinetic>The last step<br>is the first<br>one <em>again.</em></h2>
     <p class="lede">Part of each fee buys a position, the position earns fees of its own, and some of those buy the next one. Whatever it does gets published, including the parts that went badly.</p>
     <div class="close-actions">
-      <button class="button lead" id="restart"><span>Run the loop again</span></button>
+      <button class="button" id="restart"><span>Run the loop again</span></button>
       <p class="gate" id="gate">
         <span class="gate-dial" aria-hidden="true"><i id="gate-fill"></i></span>
         <span class="gate-copy">or keep scrolling<b id="cycle" hidden>02</b></span>
@@ -323,7 +324,6 @@
 
 <div class="hud">
   <p class="hud-orbit"><i>Orbit</i><b id="hud-orbit">000&#176;</b></p>
-  <p class="hud-status"><i>Ring</i><b id="scene-status" role="status">Compiling</b></p>
   <button class="hud-motion" id="motion" aria-pressed="false">Motion <b>on</b></button>
 </div>
 </body>

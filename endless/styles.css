@@ -144,12 +144,19 @@ h2.display{font-size:clamp(31px,4.6vw,74px)}
 .scene-ready .boot,.scene-failed .boot{opacity:0;visibility:hidden}
 .boot-inner{display:grid;justify-items:center;gap:clamp(14px,2vw,26px);text-align:center}
 .boot-glyph{height:24px;--mark-pi:var(--ink-2)}
+/* The figure is pi, gaining a decimal place as the ring compiles. Tabular
+   figures and a fixed minimum width, so the number grows to the right instead
+   of shunting the whole loader sideways on every step. */
 .boot-num{
-  font-family:var(--mono);font-size:clamp(64px,13vw,190px);font-weight:500;
-  letter-spacing:-.06em;line-height:1;font-variant-numeric:tabular-nums;
-  display:flex;align-items:baseline;color:var(--ink);
+  font-family:var(--mono);font-size:clamp(58px,12vw,172px);font-weight:500;
+  letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums;
+  color:var(--ink);min-width:5.2ch;text-align:left;
 }
-.boot-num i{font-style:normal;font-size:.2em;color:var(--ink-4);margin-left:.24em;letter-spacing:0}
+.boot-pct{
+  font-family:var(--mono);font-size:11px;letter-spacing:.01em;color:var(--ink-4);
+  font-variant-numeric:tabular-nums;
+}
+.boot-pct b{font-weight:500;color:var(--ink-3)}
 .boot-digits{
   font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink-4);
   max-width:min(64ch,84vw);overflow:hidden;white-space:nowrap;
@@ -310,8 +317,11 @@ h2.display{font-size:clamp(31px,4.6vw,74px)}
 .hud p{display:flex;align-items:baseline;gap:8px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
 .hud i{font-style:normal;color:var(--ink-4)}
 .hud b{font-weight:500;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.hud-status{justify-self:center}
+/* Pinned right explicitly. The ring-status readout used to sit between these
+   two and hold the middle column open; with it gone the button would otherwise
+   fall into the empty 1fr next to the orbit readout. */
 .hud-motion{
+  justify-self:end;
   font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
   color:var(--ink-3);border:1px solid var(--rule-2);padding:7px 12px;
   transition:color .3s var(--ease),border-color .3s var(--ease);
@@ -319,11 +329,6 @@ h2.display{font-size:clamp(31px,4.6vw,74px)}
 .hud-motion b{color:var(--live)}
 .hud-motion:hover{color:var(--ink);border-color:var(--rule)}
 .hud-motion[aria-pressed=true] b{color:var(--ink-4)}
-/* `p.hud-status`, not `.hud-status`: the element selector is needed to outrank
-   `.hud p{display:flex}` above. Without it the class alone loses on
-   specificity, the rule silently does nothing, and the three HUD readouts wrap
-   onto two rows on a phone. */
-@media(max-width:900px){p.hud-status{display:none}}
 @media(max-width:640px){.hud{padding:14px var(--gutter)}}
 
 /* -------------------------------------------------------------------- layout
@@ -490,14 +495,9 @@ main{position:relative;z-index:10}
   content:'';position:absolute;inset:0;z-index:-1;background:var(--live);
   transform-origin:left;transition:transform .42s var(--ease);
 }
-/* The affordance is a drawn rule that extends on hover. It used to be a "→"
-   character; arrows and other decorative glyphs dropped into running text are
-   a tell, and a line is a better piece of design anyway. */
-.button.lead::after{
-  content:'';display:block;width:14px;height:1px;background:currentColor;
-  transition:width .34s var(--ease);
-}
-.button.lead:hover::after{width:24px}
+/* No glyph and no drawn rule after the label. It was an arrow first, which is
+   a tell, and then a short line, which just read as an em dash sitting inside
+   the button. The wipe on hover is the affordance. */
 .button:hover{color:var(--live)}
 .button:hover::before{transform:scaleX(0)}
 .button.ghost{border-color:var(--rule);color:var(--ink-2)}

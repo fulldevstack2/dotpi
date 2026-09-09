@@ -239,13 +239,19 @@
      The count is the brand — dotpi is a number, and an endless one — and the
      digits underneath are pi's own, running past while the ring compiles. */
   const bootBar=$('#boot-bar'),bootCount=$('#boot-count'),bootDigits=$('#boot-digits');
+  const bootPi=$('#boot-pi');
   const digits=bootDigits.textContent;
+  /* The figure gains a decimal place as the ring compiles, so what is counting
+     up is pi rather than a percentage. Each step is pi correctly rounded to
+     that many places, which is why it finishes on 3.142 and not 3.141. */
+  const PI_STEPS=['3','3.1','3.14','3.142'];
   let step=0,digitAt=0;
   const boot=fraction=>{
     if(fraction<=step)return;
     step=fraction;
     bootBar.style.transform='scaleX('+fraction.toFixed(3)+')';
     bootCount.textContent=String(Math.round(fraction*100));
+    bootPi.textContent=PI_STEPS[Math.min(PI_STEPS.length-1,Math.floor(fraction*(PI_STEPS.length-1)))];
   };
   state.boot=boot;
   boot(.06);
@@ -261,14 +267,12 @@
     clearTimeout(release);boot(1);settle();
     state.ready=true;
     requestAnimationFrame(()=>root.classList.add('scene-ready'));
-    $('#scene-status').textContent='Live';
   };
   state.markFailed=()=>{
     clearTimeout(release);boot(1);settle();
     state.ready=false;
     root.classList.remove('scene-ready');
     root.classList.add('scene-ready','scene-failed');
-    $('#scene-status').textContent='Unavailable';
   };
 
   /* ---------------------------------------------------------------- controls
