@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="dotpi">
+<!--
+  The dotpi mark: a dot, then a pi. The name read literally.
+
+  CANONICAL GEOMETRY, in a 132x72 box. These six numbers are the brand, and
+  they are repeated in exactly three other places: the <symbol> in index.html,
+  the plate() calls in scene-source.js, and the card renderer in
+  .make-brand.mjs. Change them in all four or the mark drifts.
+
+    bar        x  44-126   y  8-19    thin, with a generous overhang
+    left leg   58,19 74,19 64,64 48,64  tapers outward: this is the one
+                                        stroke that stops it reading as TT
+    right leg  x  96-112   y 19-64
+    dot        centre 18,51   r 13      on the baseline, ahead of the pi
+
+  The dot carries the accent because it is the namesake, and because in the
+  scene it is the same object as a unit of fee arriving. The pi is set in ink.
+-->
+<rect width="40" height="40" rx="9" fill="#04050a"/>
+<g transform="translate(3 12.2) scale(0.281) translate(-5 -8)">
+  <circle cx="18" cy="51" r="13" fill="#5ff0d4"/>
+  <path d="M44 8h82v11H44z M58 19h16l-10 45h-16z M96 19h16v45H96z" fill="#eef1f8"/>
+</g>
+</svg>

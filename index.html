@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08080e"><title>dotpi | Follow the fee</title>
+<meta name="description" content="Follow a trading fee through the proposed dotpi protocol-owned liquidity cycle. An interactive explanation, not a live financial product.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
+<noscript><style>.boot{display:none}main,footer,.journey-nav,.readouts,.transits,.experience-controls,.header{opacity:1!important}.chapter-copy{position:static;opacity:1!important;width:auto;max-width:640px}.chapter-sticky{position:static;height:auto;min-height:0;padding:80px 0}.chapter{height:auto;min-height:0}.world,.copy-shade,.world-annotations{display:none}</style></noscript>
+<script src="app.js" defer></script><script type="module" src="scene.js"></script>
+</head>
+<body>
+<a class="skip" href="#philosophy">Skip to the explanation</a>
+<div class="boot" id="boot" role="status" aria-label="Loading the illustration">
+<span class="boot-mark" aria-hidden="true">&#960;</span>
+<span class="boot-bar" aria-hidden="true"><u id="boot-bar"></u></span>
+<span class="boot-note" aria-hidden="true">Preparing the illustration</span>
+</div>
+<div class="world"><canvas id="scene" aria-label="An illustrated fee travelling through the dotpi protocol" tabindex="0"></canvas><div class="fallback-mark" aria-hidden="true">&#960;</div></div>
+<div class="atmosphere" aria-hidden="true"><span class="aurora"></span><span class="grain"></span><span class="vignette"></span></div>
+<div class="copy-shade" aria-hidden="true" data-side="left"></div>
+<header class="header">
+<a class="brand" href="#home" aria-label="dotpi home"><span class="brand-pi">&#960;</span>dotpi.</a>
+<p class="header-note">A protocol-owned liquidity concept</p>
+<button class="menu-toggle" aria-label="Open navigation" aria-haspopup="dialog"><span></span><span></span></button>
+</header>
+<nav class="journey-nav" aria-label="Journey chapters">
+<span class="nav-rail" aria-hidden="true"><b id="nav-progress"></b></span>
+<a href="#home" data-chapter="0" aria-current="location"><i></i><span>Origin</span></a>
+<a href="#philosophy" data-chapter="1"><i></i><span>The split</span></a>
+<a href="#mechanism" data-chapter="2"><i></i><span>The pool</span></a>
+<a href="#reserve" data-chapter="3"><i></i><span>The treasury</span></a>
+<a href="#reinvest" data-chapter="4"><i></i><span>The loop</span></a>
+<a href="#horizon" data-chapter="5"><i></i><span>Return</span></a>
+</nav>
+<div class="focus-frame" id="focus-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="world-annotations" aria-hidden="true">
+<span class="world-label" data-anchor="fee"><i></i>Follow the retained value</span>
+<span class="world-label" data-anchor="split"><i></i>Retained for liquidity</span>
+<span class="world-label" data-anchor="leaves"><i></i>The share that leaves</span>
+<span class="world-label" data-anchor="pair"><i></i>Two assets, one pool</span>
+<span class="world-label" data-anchor="curve"><i></i>A enters · B leaves</span>
+<span class="world-label" data-anchor="owned"><i></i>Protocol-owned positions</span>
+<span class="world-label" data-anchor="earned"><i></i>New fees, from new swaps</span>
+</div>
+<div class="transits" aria-hidden="true">
+<p data-transit="0">A trade completes. A fee exists.</p>
+<p data-transit="1">The kept share, in transit.</p>
+<p data-transit="2">The assets stay in the pool. The treasury owns the position.</p>
+<p data-transit="3">Ownership stays. Trading activity changes.</p>
+<p data-transit="4">A new fee can begin the same journey.</p>
+</div>
+<div class="readouts" aria-hidden="true">
+<div class="readout" data-readout="1"><b>Value becomes</b><span id="kept-share">a retained share</span><i class="bar"><u id="kept-bar"></u></i></div>
+<div class="readout" data-readout="2"><b>Value becomes</b><span id="depth-value">paired assets</span><i class="bar"><u id="depth-bar"></u></i></div>
+<div class="readout" data-readout="3"><b>Ownership becomes</b><span id="sealed-value">a treasury position</span><i class="bar"><u id="sealed-bar"></u></i></div>
+<div class="readout" data-readout="4"><b>A possible next step</b><span>reinvestment</span><i class="bar"><u id="loop-bar"></u></i><span id="cycle-value" hidden>01</span></div>
+</div>
+<main>
+<section id="home" class="hero chapter" data-scene="0" aria-labelledby="hero-title">
+<div class="chapter-sticky">
+<div class="hero-intro"><span class="small-label">Value, kept in circulation.</span><p>A trading fee is a small thing.<br>What happens next changes what it can become.</p></div>
+<h1 id="hero-title">Follow<br><em>the fee.</em></h1>
+<a class="begin-link" href="#philosophy"><span class="scroll-line"></span><span>Scroll to follow its path</span><b>&#8595;</b></a>
+<p class="hero-aside"><span class="warm-dot"></span> A study in protocol-owned liquidity.<br>Scroll to trace the connection.</p>
+<span class="pi-decimal" aria-hidden="true">3.141592653589793238462643383279</span>
+</div></section>
+<section id="philosophy" class="fee chapter" data-scene="1" aria-labelledby="fee-title">
+<div class="chapter-sticky">
+<div class="chapter-copy right"><p class="small-label">Trade fee → retained share</p><h2 id="fee-title">Some leaves.<br><em>Some stays.</em></h2>
+<p>Instead of paying every fee out, the proposed protocol keeps a share to buy liquidity. Follow the warm stream. The muted branch leaves this cycle.</p>
+<div class="allocation-control"><label for="allocation">Try an illustrative split <output id="allocation-value" for="allocation">50% retained</output></label><input id="allocation" type="range" min="20" max="80" step="5" value="50" aria-describedby="allocation-note"><p id="allocation-note">A visual example, not a proposed fee rate or allocation.</p></div>
+</div>
+<div class="ground-note">The split shown is illustrative.<br>Fee rates and allocations are not set.</div>
+</div></section>
+<section id="mechanism" class="pool chapter" data-scene="2" aria-labelledby="pool-title">
+<div class="chapter-sticky">
+<div class="chapter-copy left"><p class="small-label">Retained share → paired assets</p><h2 id="pool-title"><span class="pair-type"><span>Two</span><span>assets.</span></span><em>One pool.</em></h2>
+<p>The retained value buys a pair of assets. Together, they provide liquidity that other people can trade against.</p>
+<div class="swap-receipt" aria-hidden="true"><span><i class="asset-a"></i>A enters</span><b>↔</b><span><i class="asset-b"></i>B leaves</span><span class="receipt-fee">+ fee stays</span></div>
+<button class="action-button" id="send-fee" disabled><span>Trace a swap</span><b>&#8599;</b></button>
+<p id="fee-feedback" class="interaction-feedback" role="status">Try a swap. One asset enters, the other leaves, and the pool earns a fee. Illustration only.</p>
+</div>
+<div class="pool-key"><span><i class="asset-a"></i>Illustrative asset A</span><span><i class="asset-b"></i>Illustrative asset B</span></div>
+</div></section>
+<section id="reserve" class="reserve chapter" data-scene="3" aria-labelledby="reserve-title">
+<div class="chapter-sticky">
+<div class="chapter-copy right"><p class="small-label">Paired assets → protocol ownership</p><h2 id="reserve-title">The pool is shared.<br>The position<br>is <em>ours.</em></h2>
+<p>The assets stay available to traders. The treasury holds the liquidity position: its claim on those assets and any fees they earn.</p>
+<div class="reserve-options" aria-label="Inspect the proposed reserve">
+<button data-reserve="0" aria-pressed="true">What is owned?<span>&#8599;</span></button>
+<button data-reserve="1" aria-pressed="false">Where can it go?<span>&#8599;</span></button>
+<button data-reserve="2" aria-pressed="false">Can it be checked?<span>&#8599;</span></button>
+</div>
+<p id="reserve-answer" class="reserve-answer" aria-live="polite">The π-marked positions belong to the proposed treasury. Ownership does not mean permanently locked or risk-free.</p>
+</div>
+<div class="ground-note">Three pools shown for explanation.<br>No assets or venues have been selected.</div>
+</div></section>
+<section id="reinvest" class="return chapter" data-scene="4" aria-labelledby="return-title">
+<div class="chapter-sticky">
+<div class="chapter-copy left"><p class="small-label">New trading activity → new fees</p><h2 id="return-title">It comes<br><em>full circle.</em></h2>
+<p>Fees earned by the position could fund more liquidity. This is a path for reinvestment, not an automatic growth machine. It needs trades.</p>
+<button class="action-button quiet" id="market-toggle" aria-pressed="false"><span>Slow the trading</span><b>&#8600;</b></button>
+<p class="interaction-feedback" id="market-feedback" role="status">Activity drives fees. The pool is not a guaranteed return.</p>
+</div>
+<div class="return-legend"><span class="warm-dot"></span> Earnings returning to the pool</div>
+</div></section>
+<section id="horizon" class="horizon" aria-labelledby="horizon-title">
+<div><p class="small-label">What stays with you</p><h2 id="horizon-title">A fee spent once.<br>A position that<br><em>can keep working.</em></h2><p class="closing-thought">Retain a share. Pair the assets. Own the position.<br>Reinvest only what activity actually earns.</p></div>
+<div class="development-copy"><p>dotpi is a protocol concept. There are no published contracts or live reserve positions to inspect yet.</p>
+<details><summary>What needs to be published?<span>+</span></summary><p>Contract code and addresses, fee rates, allocation limits, initial pools, and distribution and reinvestment rules.</p></details>
+<details><summary>What are the risks?<span>+</span></summary><p>Pool activity can fall. Asset values can decline. Liquidity positions carry market and smart-contract risks. Earnings and returns are not guaranteed.</p></details>
+<a class="back-link" href="#home">Follow it again <span>&#8599;</span></a></div>
+</section>
+</main>
+<footer>
+<a href="#home" class="footer-wordmark" aria-label="dotpi, back to the beginning"><span aria-hidden="true"><i>dotpi</i><b>.</b></span></a>
+<div><p>Independent Web3 protocol concept.<br>This entire journey is an illustration, not a live transaction.</p><span>&copy; 2026 dotpi</span></div>
+<button class="loop-gate" id="loop-gate" aria-label="Run the cycle again from the origin">
+<span class="loop-dial" aria-hidden="true"><svg viewBox="0 0 44 44"><circle class="loop-track" cx="22" cy="22" r="19"></circle><circle class="loop-fill" id="loop-dial-fill" cx="22" cy="22" r="19"></circle></svg><b>&#8634;</b></span>
+<span class="loop-copy"><b>Follow the connection again</b><span>Keep scrolling, or tap to replay this illustration.</span></span>
+</button>
+</footer>
+<div class="experience-controls"><span id="scene-status" role="status">Building the scene</span><button id="motion" aria-pressed="false" aria-label="Pause ambient motion">Motion <span>on</span></button><button id="sound" aria-pressed="false" aria-label="Enable ambient sound">Sound <span>off</span></button></div>
+<div class="veil" id="veil" aria-hidden="true"><span></span></div>
+<dialog id="navigation"><div class="menu-head"><a class="brand" href="#home"><span class="brand-pi">&#960;</span>dotpi.</a><button id="menu-close" aria-label="Close navigation">&times;</button></div><nav aria-label="Expanded navigation"><a href="#philosophy">The split <span>&#8599;</span></a><a href="#mechanism">The pool <span>&#8599;</span></a><a href="#reserve">The treasury <span>&#8599;</span></a><a href="#reinvest">The loop <span>&#8599;</span></a><a href="#horizon">Before launch <span>&#8599;</span></a></nav></dialog>
+</body></html>

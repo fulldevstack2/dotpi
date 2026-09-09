@@ -1,0 +1,270 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
+
+/*
+  One grotesk, used at both extremes. One bright ground. One accent.
+
+  This page is the opposite of a dark 3D scene: the render sits in a hard-edged
+  window on a paper ground with a real shadow under it, and the type is the
+  layout rather than a caption beside it. Scrolling down slides five panels
+  past that window from right to left, so the frame never moves and the object
+  in it changes instead.
+
+  The palette is deliberately single: a light world, painted explicitly, so it
+  reads the same wherever it is opened.
+*/
+:root{
+  --paper:#e9eaee;
+  --paper-2:#dfe1e7;
+  --paper-3:#d4d7de;
+  --ink:#0a0c11;
+  --ink-2:#565c6b;
+  --ink-3:#8d93a1;
+  --rule:#0a0c1118;
+  --rule-2:#0a0c110f;
+  --accent:#4b3bff;
+  --accent-soft:#4b3bff14;
+  --gutter:clamp(20px,3.4vw,64px);
+  --col:54vw;
+  --font:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{background:var(--paper);overflow-x:clip;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:15px;font-weight:400;line-height:1.6;
+  overflow-x:clip;-webkit-font-smoothing:antialiased;
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+::selection{background:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[tabindex='-1']:focus{outline:none}
+
+.skip{
+  position:fixed;top:-60px;left:var(--gutter);z-index:60;padding:10px 16px;
+  background:var(--ink);color:var(--paper);font-size:12px;transition:top .2s;
+}
+.skip:focus{top:12px}
+
+/* ------------------------------------------------------------------- loader
+   A counter, not a spinner: the number is the only thing on screen, and the
+   rule under it is the progress. */
+.boot{
+  position:fixed;inset:0;z-index:50;background:var(--paper);
+  display:grid;place-content:center;gap:18px;justify-items:center;
+  transition:opacity .5s ease .1s,visibility .5s ease .1s;
+}
+.scene-ready .boot,.scene-failed .boot{opacity:0;visibility:hidden}
+.boot-index{
+  font-size:clamp(48px,7vw,104px);font-weight:500;letter-spacing:-.05em;
+  font-variant-numeric:tabular-nums;line-height:1;
+}
+.boot-index b{font-weight:600}
+.boot-bar{display:block;width:min(280px,52vw);height:1px;background:var(--rule)}
+.boot-bar u{display:block;height:100%;background:var(--ink);transform-origin:left;transform:scaleX(0)}
+
+/* -------------------------------------------------------------------- head */
+.head{
+  position:fixed;inset:0 0 auto 0;z-index:20;
+  display:grid;grid-template-columns:1fr auto;align-items:start;
+  gap:12px var(--gutter);padding:var(--gutter) var(--gutter) 18px;
+  pointer-events:none;
+}
+.head>*{pointer-events:auto}
+.mark{
+  grid-column:1;font-size:19px;font-weight:600;letter-spacing:-.035em;
+  display:inline-flex;align-items:baseline;gap:8px;
+}
+.mark span{font-size:22px;font-weight:400;color:var(--accent)}
+.head-note{
+  grid-column:1;grid-row:2;margin:0;max-width:26ch;
+  font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+}
+.index{grid-column:2;grid-row:1/span 2;display:grid;gap:2px;justify-items:end;text-align:right}
+.index a{
+  display:grid;grid-template-columns:auto auto;gap:10px;align-items:baseline;
+  font-size:11px;color:var(--ink-3);transition:color .3s;
+}
+.index b{font-variant-numeric:tabular-nums;font-weight:500}
+.index span{min-width:5.5em;text-align:left}
+.index a:hover{color:var(--ink-2)}
+.index a[aria-current]{color:var(--ink)}
+.index a[aria-current] b{color:var(--accent)}
+
+/* ------------------------------------------------------------------- stage
+   The render window. It is a fixed rectangle with a hairline edge, and it
+   never moves for the whole page. */
+.stage{
+  position:fixed;top:0;right:0;bottom:0;width:calc(100vw - var(--col));
+  z-index:1;border-left:1px solid var(--rule);background:var(--paper-2);
+}
+.stage canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+.stage-fallback{
+  position:absolute;inset:0;display:none;place-content:center;
+  font-size:22vh;font-weight:500;color:var(--paper-3);
+}
+.scene-failed .stage-fallback{display:grid}
+.scene-failed .stage canvas{display:none}
+.stage-tag{
+  position:absolute;left:20px;bottom:18px;display:grid;gap:1px;
+  font-size:11px;color:var(--ink-2);
+}
+.stage-tag b{font-size:12px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+.stage-tag i{font-style:normal;color:var(--ink-3)}
+
+/* -------------------------------------------------------------------- rail
+   Five panels wide, translated by the scroll. The height of the rail is what
+   gives the page its scroll length; the viewport inside it is what sticks. */
+.rail{height:520vh;position:relative}
+.rail-viewport{position:sticky;top:0;height:100vh;overflow:hidden}
+.track{
+  display:flex;width:500vw;height:100%;
+  will-change:transform;
+}
+.panel{
+  width:100vw;height:100%;flex:0 0 100vw;
+  display:grid;align-content:center;
+  padding:17vh var(--gutter) 11vh;
+}
+.panel-body{
+  width:var(--col);max-width:calc(var(--col) - var(--gutter) * 2);
+  display:grid;align-content:center;gap:0;
+}
+.eyebrow{
+  display:flex;align-items:baseline;gap:12px;margin:0 0 22px;padding-bottom:14px;
+  border-bottom:1px solid var(--rule);
+  font-size:10px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);
+}
+.eyebrow b{
+  font-size:11px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums;
+}
+.panel h1,.panel h2{
+  margin:0 0 26px;font-weight:500;letter-spacing:-.055em;line-height:.94;
+  font-size:clamp(36px,4.5vw,84px);text-wrap:balance;
+}
+.lede{margin:0;max-width:44ch;font-size:clamp(14px,1.05vw,17px);line-height:1.62;color:var(--ink-2)}
+.note{margin:14px 0 0;max-width:44ch;font-size:12px;line-height:1.6;color:var(--ink-3)}
+
+.facts,.ledger{margin:30px 0 0;display:grid;gap:1px;border-top:1px solid var(--rule)}
+.facts div,.ledger div{
+  display:grid;grid-template-columns:9em 1fr;gap:16px;
+  padding:11px 0;border-bottom:1px solid var(--rule-2);
+}
+.facts dt,.ledger dt{
+  margin:0;font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+}
+.facts dd,.ledger dd{margin:0;font-size:13px;color:var(--ink-2);max-width:52ch}
+
+/* --------------------------------------------------------------- interaction
+   Controls look like instruments: a rule, a number, a hard edge. */
+.control{margin-top:30px;display:grid;gap:10px;max-width:34em}
+.control label{font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.control output{
+  font-size:clamp(24px,2.4vw,38px);font-weight:500;letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums;
+}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:22px;background:none;cursor:ew-resize;
+}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--ink);opacity:.28}
+input[type=range]::-moz-range-track{height:1px;background:var(--ink);opacity:.28}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:2px;height:22px;margin-top:-10px;
+  background:var(--accent);border:0;border-radius:0;
+}
+input[type=range]::-moz-range-thumb{width:2px;height:22px;background:var(--accent);border:0;border-radius:0}
+.action{
+  margin-top:28px;display:inline-flex;align-items:center;gap:14px;justify-self:start;
+  padding:13px 20px;border:1px solid var(--ink);
+  font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;
+  transition:background .25s,color .25s,border-color .25s;
+}
+.action b{font-weight:400}
+.action:hover:not(:disabled){background:var(--ink);color:var(--paper)}
+.action:disabled{border-color:var(--rule);color:var(--ink-3);cursor:default}
+.action.quiet{border-color:var(--rule)}
+.action.quiet:hover{border-color:var(--ink)}
+.action[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.questions{margin-top:28px;display:grid;gap:1px;border-top:1px solid var(--rule);max-width:34em}
+.questions button{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:13px 0;border-bottom:1px solid var(--rule-2);
+  font-size:13px;color:var(--ink-2);transition:color .25s,padding-left .25s;
+}
+.questions button::after{content:'+';font-size:14px;color:var(--ink-3)}
+.questions button:hover{color:var(--ink)}
+.questions button[aria-pressed=true]{color:var(--ink);font-weight:500;padding-left:10px}
+.questions button[aria-pressed=true]::after{content:'';width:18px;height:1px;background:var(--accent)}
+
+/* ----------------------------------------------------------------- closing */
+.closing{
+  position:relative;z-index:2;background:var(--paper);
+  display:grid;grid-template-columns:1fr 1fr;gap:var(--gutter);
+  padding:16vh var(--gutter) 12vh;border-top:1px solid var(--rule);
+}
+.closing-head h2{
+  margin:0;font-size:clamp(30px,3.4vw,58px);font-weight:500;letter-spacing:-.05em;line-height:1;
+  text-wrap:balance;
+}
+.closing-body{display:grid;align-content:start;gap:16px;max-width:52ch}
+.closing-body p{margin:0;font-size:15px;line-height:1.68;color:var(--ink-2)}
+.restart{
+  margin-top:18px;justify-self:start;display:inline-flex;align-items:center;gap:12px;
+  padding:14px 22px;background:var(--ink);color:var(--paper);
+  font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;
+  transition:background .25s;
+}
+.restart:hover{background:var(--accent)}
+
+/* -------------------------------------------------------------------- foot */
+.foot{
+  position:relative;z-index:2;background:var(--paper);
+  display:grid;grid-template-columns:auto 1fr auto;gap:var(--gutter);align-items:end;
+  padding:0 var(--gutter) var(--gutter);border-top:1px solid var(--rule);padding-top:26px;
+}
+.foot-mark{font-size:13px;font-weight:600;letter-spacing:-.02em}
+.foot p{margin:0;font-size:11px;color:var(--ink-3);max-width:52ch}
+.foot span:last-child{font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+/* ------------------------------------------------------------------- tools */
+.tools{
+  position:fixed;right:var(--gutter);bottom:14px;z-index:20;
+  display:flex;gap:18px;align-items:center;
+  font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);
+}
+.tools button{transition:color .25s}
+.tools button b{color:var(--ink)}
+.tools button:hover{color:var(--ink)}
+#scene-status{color:var(--ink-3)}
+
+/* --------------------------------------------------------------- responsive
+   Under 900px the strip stops being a strip: the panels stack, and the render
+   window becomes a band above them. The same content, re-staged. */
+@media(max-width:900px){
+  :root{--col:100vw}
+  .stage{
+    position:sticky;top:0;left:0;right:0;width:100%;height:42vh;bottom:auto;
+    border-left:0;border-bottom:1px solid var(--rule);
+  }
+  /* The caption gets its own solid strip, so it never sits over the render and
+     the window's lower edge reads as a frame rather than as a cut. */
+  .stage-tag{
+    left:0;right:0;bottom:0;padding:8px var(--gutter) 9px;
+    background:var(--paper);border-top:1px solid var(--rule-2);
+  }
+  .head{position:absolute;padding-bottom:12px}
+  .index{grid-column:1;grid-row:3;justify-items:start;text-align:left;
+    grid-auto-flow:column;gap:14px;margin-top:6px}
+  .index span{display:none}
+  .rail{height:auto}
+  .rail-viewport{position:static;height:auto;overflow:visible}
+  .track{display:block;width:100%;transform:none!important}
+  .panel{width:100%;height:auto;padding:15vh var(--gutter) 11vh;border-bottom:1px solid var(--rule)}
+  .panel-body{width:100%;max-width:none}
+  .panel h1,.panel h2{font-size:clamp(32px,8.6vw,52px)}
+  .closing{grid-template-columns:1fr;padding-top:12vh}
+  .foot{grid-template-columns:1fr;gap:14px}
+  .tools{position:static;padding:0 var(--gutter) 24px;justify-content:flex-start}
+}

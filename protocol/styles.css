@@ -1,0 +1,496 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/*
+  Two typefaces, and the split between them is the idea.
+
+  Prose is set in a grotesk because a person wrote it. Every figure, address,
+  identifier and dash is set in mono because a machine will read it off a
+  chain. Nothing crosses over: if it is a number that will one day come from
+  the chain, it is mono, and if it is an argument, it is not.
+
+  One accent, and it is semantic rather than decorative. Cyan marks what is
+  kept, owned or earned. The share that leaves is never given a colour at all,
+  because rent buys nothing — that absence is the point, and it is why the
+  first screen of this site is the only one with no accent on it.
+*/
+:root{
+  --void:#07080c;
+  --panel:#0c0e14;
+  --panel-2:#11141b;
+  --ink:#e9ebef;
+  --ink-2:#9aa1ad;
+  --ink-3:#6b7280;
+  --rule:#ffffff12;
+  --rule-2:#ffffff0a;
+  --kept:#6fe3ff;
+  --kept-dim:#6fe3ff1f;
+  --flag:#ffb45c;
+  --sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --gutter:clamp(20px,4vw,72px);
+  --col:min(52ch,42vw);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--void);scroll-behavior:smooth;overflow-x:clip}
+body{
+  margin:0;background:var(--void);color:var(--ink);
+  font-family:var(--sans);font-size:15px;line-height:1.62;
+  overflow-x:clip;-webkit-font-smoothing:antialiased;
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+::selection{background:var(--kept);color:var(--void)}
+:focus-visible{outline:1px solid var(--kept);outline-offset:3px}
+.skip{position:fixed;top:-60px;left:var(--gutter);z-index:60;padding:10px 16px;
+  background:var(--kept);color:var(--void);font-size:12px;transition:top .2s}
+.skip:focus{top:12px}
+
+/* ------------------------------------------------------------------- loader
+   The number counting up is the brand: dotpi is a number, and an endless one.
+   The decimals underneath are pi's own, scrolling past as it loads. */
+.boot{
+  position:fixed;inset:0;z-index:50;background:var(--void);
+  display:grid;place-content:center;justify-items:center;gap:20px;
+  transition:opacity .6s ease .15s,visibility .6s ease .15s;
+}
+.scene-ready .boot,.scene-failed .boot{opacity:0;visibility:hidden}
+.boot-num{
+  font-family:var(--mono);font-size:clamp(52px,9vw,128px);font-weight:500;
+  letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums;
+  display:flex;align-items:baseline;
+}
+.boot-num i{font-style:normal;font-size:.28em;color:var(--ink-3);margin-left:.2em}
+.boot-note{
+  font-family:var(--mono);font-size:10px;color:var(--ink-3);letter-spacing:.06em;
+  max-width:min(52ch,86vw);overflow:hidden;white-space:nowrap;text-overflow:clip;
+}
+.boot-bar{display:block;width:min(320px,60vw);height:1px;background:var(--rule)}
+.boot-bar u{display:block;height:100%;background:var(--kept);transform-origin:left;transform:scaleX(0)}
+
+/* --------------------------------------------------------------------- head */
+.head{
+  position:fixed;inset:0 0 auto 0;z-index:20;pointer-events:none;
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;
+  gap:var(--gutter);padding:22px var(--gutter);
+}
+.head>*{pointer-events:auto}
+.mark{display:inline-flex;align-items:baseline;gap:9px;font-size:18px;font-weight:600;letter-spacing:-.035em}
+.mark b{font-weight:400;font-size:21px;color:var(--kept)}
+.head-claim{margin:0;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-3);justify-self:center}
+.head-state{
+  margin:0;display:inline-flex;align-items:center;gap:9px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);
+}
+.head-state i{width:5px;height:5px;border-radius:50%;background:var(--ink-3);transition:background .5s}
+.hasKept .head-state i{background:var(--kept);box-shadow:0 0 10px var(--kept)}
+
+/* -------------------------------------------------------------------- stage */
+.stage{position:fixed;inset:0;z-index:0}
+.stage canvas{display:block;width:100%;height:100%}
+.scene-failed .stage{display:none}
+
+/* --------------------------------------------------------------------- rail
+   Six beats, numbered, because the order is causal: each one happens because
+   of the one above it. */
+.rail{
+  position:fixed;left:var(--gutter);top:50%;transform:translateY(-50%);z-index:15;
+  display:grid;gap:3px;
+}
+.rail a{
+  display:grid;grid-template-columns:2.2em 1fr;gap:12px;align-items:baseline;
+  padding:5px 0;font-size:11px;color:var(--ink-3);transition:color .35s;
+}
+.rail b{font-family:var(--mono);font-weight:400;font-size:10px}
+.rail span{opacity:0;transform:translateX(-4px);transition:opacity .35s,transform .35s}
+.rail a:hover{color:var(--ink-2)}
+.rail a:hover span,.rail a:focus-visible span{opacity:1;transform:none}
+.rail a[aria-current]{color:var(--ink)}
+.rail a[aria-current] b{color:var(--kept)}
+.rail a[aria-current] span{opacity:1;transform:none}
+
+/* -------------------------------------------------------------------- beats */
+main{position:relative;z-index:10}
+.beat{
+  min-height:100svh;display:grid;align-content:center;
+  padding:16vh var(--gutter) 14vh calc(var(--gutter) + 130px);
+}
+.beat-body{width:var(--col);display:grid;align-content:center}
+.beat-body.wide{width:min(96ch,72vw)}
+.eyebrow{
+  display:flex;align-items:baseline;gap:12px;margin:0 0 20px;padding-bottom:13px;
+  border-bottom:1px solid var(--rule);
+  font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);
+}
+.eyebrow b{font-family:var(--mono);font-weight:400;color:var(--kept)}
+h1,h2{
+  margin:0 0 22px;font-weight:500;letter-spacing:-.05em;line-height:.98;
+  font-size:clamp(38px,4.6vw,80px);text-wrap:balance;
+}
+h1 em,h2 em{font-style:normal;color:var(--kept)}
+.lede{margin:0 0 16px;max-width:46ch;font-size:clamp(14px,1.06vw,17px);line-height:1.68;color:var(--ink-2)}
+.lede:last-of-type{margin-bottom:0}
+.note{
+  margin:12px 0 0;max-width:46ch;font-family:var(--mono);font-size:10.5px;line-height:1.62;
+  color:var(--ink-3);
+}
+
+/* ------------------------------------------------------------------ readouts
+   A field with no value yet shows a dash. Never a zero, never an estimate:
+   those are both claims, and a dash is the truth. */
+.readout{margin:28px 0 0;display:grid;gap:1px;border-top:1px solid var(--rule)}
+.readout div{
+  display:grid;grid-template-columns:11em 1fr;gap:18px;align-items:baseline;
+  padding:11px 0;border-bottom:1px solid var(--rule-2);
+}
+.readout dt{margin:0;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3)}
+.readout dd{margin:0;font-family:var(--mono);font-size:13px;color:var(--ink)}
+.readout dd.pending,.pending{color:var(--ink-3)}
+.readout dd.zero{color:var(--ink-2)}
+.readout.deed dd{color:var(--kept)}
+.readout.deed dd.pending{color:var(--ink-3)}
+
+/* ----------------------------------------------------------------- controls */
+.control{margin-top:30px;display:grid;gap:12px;max-width:34em}
+.control label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:none;cursor:ew-resize}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:#ffffff26}
+input[type=range]::-moz-range-track{height:1px;background:#ffffff26}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
+  width:2px;height:24px;margin-top:-11px;background:var(--kept);border:0;border-radius:0}
+input[type=range]::-moz-range-thumb{width:2px;height:24px;background:var(--kept);border:0;border-radius:0}
+.split-figure{
+  margin:0;display:flex;align-items:baseline;gap:14px;
+  font-family:var(--mono);font-variant-numeric:tabular-nums;
+}
+.split-figure b{font-size:clamp(34px,4vw,62px);font-weight:500;letter-spacing:-.04em;color:var(--kept)}
+.split-figure i{font-style:normal;font-size:.9rem;color:var(--kept);margin-left:-10px}
+.split-figure span{font-size:11px;color:var(--ink-3);letter-spacing:.02em}
+.action{
+  margin-top:26px;justify-self:start;display:inline-flex;align-items:center;gap:14px;
+  padding:13px 20px;border:1px solid #ffffff2b;
+  font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  transition:border-color .25s,color .25s,background .25s;
+}
+.action:hover:not(:disabled){border-color:var(--kept);color:var(--kept)}
+.action:disabled{color:var(--ink-3);border-color:var(--rule);cursor:default}
+.action[aria-pressed=true]{background:var(--kept-dim);border-color:var(--kept);color:var(--kept)}
+
+/* -------------------------------------------------------------------- legs */
+.legs{margin-top:28px;display:grid;gap:1px;border-top:1px solid var(--rule)}
+.leg{display:grid;grid-template-columns:7em 1fr;gap:16px;align-items:baseline;
+  padding:13px 0;border-bottom:1px solid var(--rule-2)}
+.leg b{font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--kept)}
+.leg span{font-size:14px;color:var(--ink)}
+.leg i{grid-column:2;font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+
+/* ------------------------------------------------------------------- ledger
+   The payoff. Field, method, value — and the two rows that can only ever make
+   it look worse are marked, because those are the ones worth publishing. */
+.ledger{
+  margin:30px 0 0;border-top:1px solid var(--rule);
+  /* Both axes stated: leaving one at visible makes it compute to auto, which
+     is what put a scrollbar over the VALUE column. */
+  overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:thin;scrollbar-color:var(--rule) transparent;
+}
+.ledger::-webkit-scrollbar{height:6px}
+.ledger::-webkit-scrollbar-track{background:transparent}
+.ledger::-webkit-scrollbar-thumb{background:var(--rule)}
+.ledger-row{
+  display:grid;grid-template-columns:minmax(9em,1fr) minmax(18em,2.4fr) 6em;
+  gap:22px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--rule-2);
+  min-width:34em;
+}
+.ledger-head span{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.ledger-row b{font-weight:500;font-size:14px;color:var(--ink)}
+/* Scoped away from the header: it has its own size, and inheriting the body
+   sizes gave its three labels three different heights on one baseline. */
+.ledger-row:not(.ledger-head) span:nth-child(2){font-size:13px;color:var(--ink-2);line-height:1.5}
+.ledger-row:not(.ledger-head) span:last-child{font-family:var(--mono);font-size:14px;text-align:right;color:var(--ink-3)}
+.ledger-head span{line-height:1.5}
+.ledger-head span:last-child{text-align:right}
+.ledger-row.flag b{color:var(--flag)}
+.ledger-row.flag span:nth-child(2){color:var(--ink-2)}
+.dash-note{
+  margin:22px 0 0;max-width:60ch;font-size:13px;line-height:1.62;color:var(--ink-2);
+  padding-left:16px;border-left:1px solid var(--flag);
+}
+.dash-note b{color:var(--ink);font-weight:500}
+
+/* -------------------------------------------------------------------- close */
+.close{
+  position:relative;z-index:10;border-top:1px solid var(--rule);
+  display:grid;grid-template-columns:1fr 1fr;gap:var(--gutter);
+  padding:16vh var(--gutter) 12vh calc(var(--gutter) + 130px);background:var(--panel);
+}
+.close-body{display:grid;align-content:start}
+.close h2{font-size:clamp(28px,3.2vw,52px)}
+.restart{
+  margin-top:26px;justify-self:start;display:inline-flex;align-items:center;gap:12px;
+  padding:14px 22px;background:var(--kept);color:var(--void);
+  font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;
+  transition:filter .25s;
+}
+.restart:hover{filter:brightness(1.12)}
+.close-facts{margin:0;display:grid;gap:1px;align-content:start;border-top:1px solid var(--rule)}
+.close-facts div{display:grid;grid-template-columns:9em 1fr;gap:18px;padding:13px 0;
+  border-bottom:1px solid var(--rule-2)}
+.close-facts dt{margin:0;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3)}
+.close-facts dd{margin:0;font-size:13px;color:var(--ink-2);max-width:52ch}
+
+/* --------------------------------------------------------------------- foot */
+.foot{
+  position:relative;z-index:10;background:var(--panel);border-top:1px solid var(--rule);
+  display:grid;grid-template-columns:auto 1fr auto;gap:var(--gutter);align-items:center;
+  padding:26px var(--gutter);
+}
+.foot-mark{display:inline-flex;align-items:baseline;gap:8px;font-size:13px;font-weight:600;letter-spacing:-.02em}
+.foot-mark b{font-weight:400;color:var(--kept)}
+.foot p{margin:0;font-size:11px;color:var(--ink-3);max-width:64ch}
+.foot-year{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+
+/* -------------------------------------------------------------------- tools */
+.tools{
+  position:fixed;right:var(--gutter);bottom:16px;z-index:20;display:flex;gap:18px;align-items:center;
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);
+}
+.tools button{transition:color .25s}
+.tools button:hover{color:var(--ink-2)}
+.tools b{color:var(--ink-2)}
+
+/* --------------------------------------------------------------- responsive
+   The rail collapses to numbers along the top and the copy takes the full
+   column. Same order, same story, re-staged. */
+@media(max-width:900px){
+  :root{--col:100%}
+  .head{grid-template-columns:auto auto;gap:10px}
+  .head-claim{display:none}
+  .head-state{justify-self:end}
+  .rail{
+    left:0;right:0;top:auto;bottom:0;transform:none;
+    grid-auto-flow:column;justify-content:center;gap:0;
+    padding:9px var(--gutter);background:#07080ce8;border-top:1px solid var(--rule);
+  }
+  .rail a{grid-template-columns:1fr;gap:0;padding:4px 12px;justify-items:center}
+  .rail span{display:none}
+  .beat{padding:18vh var(--gutter) 16vh;min-height:auto}
+  .beat-body,.beat-body.wide{width:100%}
+  h1,h2{font-size:clamp(32px,9vw,44px)}
+  .readout div,.close-facts div,.leg{grid-template-columns:1fr;gap:4px}
+  .close{grid-template-columns:1fr;padding:14vh var(--gutter) 16vh}
+  .foot{grid-template-columns:1fr;gap:14px;padding-bottom:78px}
+  .tools{display:none}
+}
+
+/* ==================================================================== life
+   Every reveal below is driven by --in, the number each section publishes as
+   it arrives, so the page is scrubbed by the scroll rather than triggered by
+   it: dragging back up un-reveals in the same order it revealed. Nothing here
+   animates on a loop except the two things that are genuinely waiting — the
+   dash that has no value yet, and the state light in the header. */
+
+.beat h1,.beat h2{
+  clip-path:inset(-.3em calc((1 - var(--in,1)) * 103%) -.3em -.06em);
+  will-change:clip-path;
+}
+.beat .eyebrow{
+  opacity:calc(var(--in,1) * 1.15);
+  transform:translateY(calc((1 - var(--in,1)) * -8px));
+}
+.beat .lede,.beat .control,.beat .dash-note{
+  opacity:var(--in,1);
+  transform:translateY(calc((1 - var(--in,1)) * 16px));
+}
+.beat .lede:nth-of-type(2){transform:translateY(calc((1 - var(--in,1)) * 26px))}
+
+/* Rows arrive one after another, because a ledger is read a line at a time. */
+.readout div,.leg,.close-facts div{
+  opacity:0;transform:translateY(5px);
+  transition:opacity .42s ease,transform .42s cubic-bezier(.2,.7,.2,1);
+}
+/* No transform on ledger rows: it is a table, it arrives as a table, and a
+   transform here overflows the scroll box. */
+.ledger-row:not(.ledger-head){opacity:0;transition:opacity .42s ease}
+/* The header does not animate. A table whose header moves independently of its
+   rows reads as the table reflowing. */
+.ledger-head{opacity:1;transform:none}
+.beat.live .readout div,.beat.live .leg,.beat.live .ledger-row{opacity:1;transform:none}
+.close-facts div{opacity:1;transform:none}
+.readout div:nth-child(1),.leg:nth-child(1),.ledger-row:nth-child(2){transition-delay:.02s}
+.readout div:nth-child(2),.leg:nth-child(2),.ledger-row:nth-child(3){transition-delay:.05s}
+.readout div:nth-child(3),.ledger-row:nth-child(4){transition-delay:.08s}
+.ledger-row:nth-child(5){transition-delay:.11s}
+.ledger-row:nth-child(6){transition-delay:.14s}
+.ledger-row:nth-child(7){transition-delay:.17s}
+
+/* A field with no value is a field waiting for one. The dash blinks like a
+   cursor on an empty prompt — slowly, and only while its section is on
+   screen, because a page full of blinking is noise rather than life. */
+@keyframes waiting{
+  0%,72%{opacity:1}
+  80%,92%{opacity:.22}
+  100%{opacity:1}
+}
+.beat.live .pending{animation:waiting 3.4s ease-in-out infinite}
+.beat.live .ledger-row:nth-child(3) .pending{animation-delay:.5s}
+.beat.live .ledger-row:nth-child(4) .pending{animation-delay:1s}
+.beat.live .ledger-row:nth-child(5) .pending{animation-delay:1.5s}
+.beat.live .ledger-row:nth-child(6) .pending{animation-delay:2s}
+.beat.live .ledger-row:nth-child(7) .pending{animation-delay:2.5s}
+
+/* The header light is the only other loop: it is a live indicator, so it
+   behaves like one. */
+@keyframes alive{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.45;transform:scale(.82)}
+}
+.hasKept .head-state i{animation:alive 2.6s ease-in-out infinite}
+
+/* The rail marker slides between entries instead of jumping. */
+.rail{--at:0px}
+.rail::before{
+  content:'';position:absolute;left:-11px;top:0;width:1px;height:15px;
+  background:var(--kept);box-shadow:0 0 8px var(--kept);
+  transform:translateY(calc(var(--at) - 7.5px));
+  transition:transform .45s cubic-bezier(.2,.7,.2,1);
+}
+.rail{position:fixed}
+
+/* The retained figure counts, so it gets a hairline that grows with it. */
+.split-figure{position:relative}
+.split-figure::after{
+  content:'';position:absolute;left:0;bottom:-9px;height:1px;
+  width:calc(var(--kept-width,50) * 1%);
+  background:var(--kept);opacity:.4;
+  transition:width .18s linear;
+}
+
+@media(prefers-reduced-motion:reduce){
+  .beat h1,.beat h2{clip-path:none}
+  .beat .eyebrow,.beat .lede,.beat .control,.beat .dash-note{opacity:1;transform:none}
+  .readout div,.leg,.ledger-row,.close-facts div{opacity:1;transform:none;transition:none}
+  .beat.live .pending,.hasKept .head-state i{animation:none}
+  .rail::before,.split-figure::after{transition:none}
+}
+@media(max-width:900px){
+  .rail::before{display:none}
+}
+
+/* ==================================================================== hero
+   One screen, four words, and the six steps laid out flat before they are
+   walked. The spine here becomes the rail once the story starts, so the
+   opening is the table of contents rather than a separate poster. */
+.hero{
+  min-height:100svh;position:relative;display:grid;align-content:center;
+  padding:18vh var(--gutter) 16vh calc(var(--gutter) + 130px);
+}
+.hero-body{width:min(46ch,38vw);display:grid;align-content:center}
+.hero-eyebrow{
+  display:flex;align-items:baseline;gap:9px;margin:0 0 26px;
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+}
+.hero-eyebrow b{font-size:15px;color:var(--kept);font-weight:400}
+.hero-eyebrow i{font-style:normal;opacity:.5}
+.hero h1{
+  margin:0 0 28px;font-weight:500;letter-spacing:-.055em;line-height:.9;
+  font-size:clamp(56px,9.4vw,168px);
+}
+.hero h1 em{font-style:normal;color:var(--kept)}
+.hero-lede{
+  margin:0;max-width:44ch;font-size:clamp(15px,1.2vw,19px);line-height:1.6;color:var(--ink-2);
+}
+.hero-spine{
+  margin:44px 0 0;padding:0;list-style:none;
+  display:grid;grid-auto-flow:column;gap:0;
+  border-top:1px solid var(--rule);width:min(100%,54em);
+}
+.hero-spine li{
+  display:grid;gap:5px;padding:13px 14px 0 0;border-right:1px solid var(--rule-2);
+}
+.hero-spine li:last-child{border-right:0}
+.hero-spine b{
+  font-family:var(--mono);font-weight:400;font-size:10px;color:var(--kept);opacity:.85;
+}
+.hero-spine span{font-size:10.5px;letter-spacing:.02em;color:var(--ink-3)}
+.hero-cue{
+  position:absolute;left:calc(var(--gutter) + 130px);bottom:7vh;
+  display:inline-flex;align-items:center;gap:14px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-3);transition:color .3s;
+}
+.hero-cue:hover{color:var(--kept)}
+.hero-cue i{display:block;width:44px;height:1px;background:currentColor;position:relative}
+.hero-cue i::after{
+  content:'';position:absolute;right:0;top:-2.5px;width:5px;height:5px;
+  border-right:1px solid currentColor;border-bottom:1px solid currentColor;
+  transform:rotate(-45deg);
+}
+.hero-digits{
+  position:absolute;left:0;right:0;bottom:0;margin:0;padding:0 var(--gutter) 14px;
+  font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--ink-3);
+  opacity:.2;white-space:nowrap;overflow:hidden;pointer-events:none;
+}
+/* The opening arrives once, on load, because there is no scroll behind it to
+   scrub. It is an animation laid over content that is already visible, never a
+   gate on it: if the scene is slow or fails outright, the hero is still there.
+   A first screen must not depend on JavaScript to exist. */
+@keyframes arrive{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:none}
+}
+.scene-ready .hero-eyebrow{animation:arrive .9s cubic-bezier(.2,.7,.2,1) both}
+.scene-ready .hero h1{animation:arrive .9s cubic-bezier(.2,.7,.2,1) .1s both}
+.scene-ready .hero-lede{animation:arrive .9s cubic-bezier(.2,.7,.2,1) .22s both}
+.scene-ready .hero-cue{animation:arrive .9s cubic-bezier(.2,.7,.2,1) .46s both}
+@media(prefers-reduced-motion:reduce){
+  .scene-ready .hero-eyebrow,.scene-ready .hero h1,.scene-ready .hero-lede,
+  .scene-ready .hero-cue{animation:none}
+}
+@media(max-width:900px){
+  .hero{padding:16vh var(--gutter) 18vh}
+  .hero-body{width:100%}
+  .hero h1{font-size:clamp(46px,15vw,84px)}
+  .hero-spine{grid-auto-flow:row;width:100%}
+  .hero-spine li{grid-auto-flow:column;justify-content:start;gap:14px;
+    padding:9px 0;border-right:0;border-bottom:1px solid var(--rule-2)}
+  .hero-cue{left:var(--gutter);bottom:11vh}
+  .hero-digits{display:none}
+}
+
+/* ==================================================================== loop
+   The mechanism this concept follows is named after a snake eating its own
+   tail, so the page returns to where it started. Overscrolling at the foot
+   fills a gate; when it is full the page cuts back to the hero behind a short
+   veil and the cycle count advances. Scrolling back up empties it again. */
+.gate{
+  margin:26px 0 0;display:flex;align-items:center;gap:14px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink-3);
+}
+.gate-dial{
+  display:block;width:26px;height:26px;border:1px solid var(--rule);border-radius:50%;
+  position:relative;flex:none;
+}
+.gate-dial i{
+  position:absolute;inset:3px;border-radius:50%;background:var(--kept);
+  transform:scale(0);transform-origin:center;transition:transform .12s linear;
+}
+.gate-copy{display:inline-flex;align-items:baseline;gap:10px}
+.gate-copy b{
+  font-weight:400;color:var(--kept);font-variant-numeric:tabular-nums;
+}
+.veil{
+  position:fixed;inset:0;z-index:45;background:var(--void);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .28s ease,visibility .28s ease;
+}
+.wrapping .veil{opacity:1;visibility:visible}
+@media(prefers-reduced-motion:reduce){
+  .gate-dial i{transition:none}
+  .veil{transition:none}
+}
+
+.rail.idle::before{opacity:0;transition:opacity .3s}

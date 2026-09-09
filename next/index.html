@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e9eaee"><title>dotpi | Reserve</title>
+<meta name="description" content="Five states of one trading fee, in a protocol-owned liquidity cycle. A technical illustration, not a live financial product.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
+<noscript><style>.boot{display:none}.rail-viewport{position:static;height:auto}.track{width:auto;display:block;transform:none!important}.panel{width:auto;min-height:0;padding:80px 0}.stage{display:none}.panel-body{opacity:1!important;clip-path:none!important}</style></noscript>
+<script src="app.js" defer></script><script type="module" src="scene.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the explanation</a>
+
+<div class="boot" id="boot" role="status" aria-label="Loading the illustration">
+  <span class="boot-index" aria-hidden="true"><b id="boot-count">000</b> / 100</span>
+  <span class="boot-bar" aria-hidden="true"><u id="boot-bar"></u></span>
+</div>
+
+<div class="stage" aria-hidden="false">
+  <canvas id="scene" aria-label="A machined form illustrating one state of a trading fee" tabindex="0"></canvas>
+  <span class="stage-fallback" aria-hidden="true">&#960;</span>
+  <span class="stage-tag" aria-hidden="true"><b id="stage-name">Whole</b><i id="stage-note">one fee, before anything happens to it</i></span>
+</div>
+
+<header class="head">
+  <a class="mark" href="#p0" aria-label="dotpi, back to the start"><span aria-hidden="true">&#960;</span>dotpi</a>
+  <p class="head-note">Protocol-owned liquidity — a concept</p>
+  <nav class="index" aria-label="Chapters">
+    <a href="#p0" data-index="0" aria-current="location"><b>01</b><span>Whole</span></a>
+    <a href="#p1" data-index="1"><b>02</b><span>Divided</span></a>
+    <a href="#p2" data-index="2"><b>03</b><span>Paired</span></a>
+    <a href="#p3" data-index="3"><b>04</b><span>Held</span></a>
+    <a href="#p4" data-index="4"><b>05</b><span>Returned</span></a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="rail" id="rail" aria-label="Five states of one fee">
+    <div class="rail-viewport">
+      <div class="track" id="track">
+
+        <article class="panel" id="p0" data-panel="0" aria-labelledby="t0">
+          <div class="panel-body">
+            <p class="eyebrow"><b>01</b> Whole</p>
+            <h1 id="t0">A fee<br>is a small<br>thing.</h1>
+            <p class="lede">What happens to it next is the only part that matters. Follow one fee through five states.</p>
+            <dl class="facts">
+              <div><dt>State</dt><dd>Unallocated</dd></div>
+              <div><dt>Owner</dt><dd>None yet</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="panel" id="p1" data-panel="1" aria-labelledby="t1">
+          <div class="panel-body">
+            <p class="eyebrow"><b>02</b> Divided</p>
+            <h2 id="t1">Some leaves.<br>Some stays.</h2>
+            <p class="lede">Instead of paying every fee out, the proposed protocol keeps a share to buy liquidity. The rest leaves the cycle and does not come back.</p>
+            <div class="control">
+              <label for="allocation">Try an illustrative split</label>
+              <input id="allocation" type="range" min="20" max="80" step="5" value="50" aria-describedby="allocation-note">
+              <output id="allocation-value" for="allocation">50 / 50</output>
+              <p class="note" id="allocation-note">A visual example. No fee rate or allocation has been set.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel" id="p2" data-panel="2" aria-labelledby="t2">
+          <div class="panel-body">
+            <p class="eyebrow"><b>03</b> Paired</p>
+            <h2 id="t2">Two assets.<br>One pool.</h2>
+            <p class="lede">The retained value buys a pair of assets. Together they provide liquidity other people can trade against, and trading against them earns a fee.</p>
+            <button class="action" id="send-fee" disabled><span>Trace a swap</span><b aria-hidden="true">&#8599;</b></button>
+            <p class="note" id="fee-feedback" role="status">One asset enters, the other leaves, and the pool keeps a fee. Illustration only.</p>
+          </div>
+        </article>
+
+        <article class="panel" id="p3" data-panel="3" aria-labelledby="t3">
+          <div class="panel-body">
+            <p class="eyebrow"><b>04</b> Held</p>
+            <h2 id="t3">The pool is shared.<br>The position<br>is ours.</h2>
+            <p class="lede">The assets stay available to traders. The treasury holds the liquidity position: its claim on those assets and on any fees they earn.</p>
+            <div class="questions" role="group" aria-label="Inspect the proposed reserve">
+              <button data-reserve="0" aria-pressed="true">What is owned?</button>
+              <button data-reserve="1" aria-pressed="false">Where can it go?</button>
+              <button data-reserve="2" aria-pressed="false">Can it be checked?</button>
+            </div>
+            <p class="note" id="reserve-answer" aria-live="polite">The marked positions belong to the proposed treasury. Ownership does not mean permanently locked or risk-free.</p>
+          </div>
+        </article>
+
+        <article class="panel" id="p4" data-panel="4" aria-labelledby="t4">
+          <div class="panel-body">
+            <p class="eyebrow"><b>05</b> Returned</p>
+            <h2 id="t4">It comes<br>full circle.</h2>
+            <p class="lede">Fees earned by the position could fund more liquidity. This is a path for reinvestment, not an automatic growth machine. It needs trades.</p>
+            <button class="action quiet" id="market-toggle" aria-pressed="false"><span>Slow the trading</span><b aria-hidden="true">&#8600;</b></button>
+            <p class="note" id="market-feedback" role="status">Activity drives fees. The pool is not a guaranteed return.</p>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="closing" id="closing" aria-labelledby="closing-title">
+    <div class="closing-head">
+      <p class="eyebrow">What stays with you</p>
+      <h2 id="closing-title">A fee spent once.<br>A position that can keep working.</h2>
+    </div>
+    <div class="closing-body">
+      <p>Retain a share. Pair the assets. Own the position. Reinvest only what activity actually earns.</p>
+      <p class="note">dotpi is a protocol concept. There are no published contracts or live reserve positions to inspect yet.</p>
+      <dl class="ledger">
+        <div><dt>Published</dt><dd>Nothing yet</dd></div>
+        <div><dt>Needed</dt><dd>Contract code and addresses, fee rates, allocation limits, initial pools, distribution and reinvestment rules</dd></div>
+        <div><dt>Risks</dt><dd>Pool activity can fall. Asset values can decline. Liquidity positions carry market and smart-contract risk. Earnings and returns are not guaranteed.</dd></div>
+      </dl>
+      <button class="restart" id="restart">Run it again <b aria-hidden="true">&#8635;</b></button>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span class="foot-mark" aria-hidden="true">&#960; dotpi</span>
+  <p>Independent Web3 protocol concept. This page is an illustration, not a live transaction.</p>
+  <span>&copy; 2026</span>
+</footer>
+
+<div class="tools">
+  <span id="scene-status" role="status">Building the scene</span>
+  <button id="motion" aria-pressed="false">Motion <b>on</b></button>
+  <button id="sound" aria-pressed="false">Sound <b>off</b></button>
+</div>
+</body>
+</html>

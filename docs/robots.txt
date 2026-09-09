@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fulldevstack2.github.io/dotpi/sitemap.xml

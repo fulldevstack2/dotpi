@@ -1,0 +1,12 @@
+{
+  "$comment": "Drop authored art in assets/ and name it here. Anything you leave out keeps its procedural stand-in, so a partial drop still works. Delete a line to fall back.",
+  "environment": null,
+  "environmentIntensity": 1,
+  "models": {
+    "origin": null,
+    "split": null,
+    "pool": null,
+    "reserve": null,
+    "loop": null
+  }
+}

@@ -1,0 +1,26 @@
+{
+ "$comment": "Art direction as data. Open the site with ?tweak, push the sliders and capture views, then paste the JSON this panel prints back over this file. Anything you leave out keeps the value built into the code.",
+ "cameraPose": [
+  [8.6, 4.9, 10.5], [10, 10.4, 5], [-0.5, 7, -0.5], [-4, 5, -10], [7.5, 6.8, -13.5],
+  [9.3, 6, -22], [14.6, 6.6, -27.4], [10, 10, -18], [-8, 7.8, -11], [-4, 10, 1], [8.6, 4.9, 10.5]
+ ],
+ "cameraTarget": [
+  [0, 0.6, 0], [-3, 0, -5], [-5, 0, -10], [-1, 0, -16], [0, 0.25, -22],
+  [6, 0, -29], [10, 0.6, -35], [7, 0.6, -29], [1.2, 1.8, -22.7], [0, 1, -12], [0, 0.6, 0]
+ ],
+ "framing": [-0.19, -0.2, 0.2, 0.12, -0.2, 0, 0.16, 0, -0.2, -0.12, -0.1],
+ "lensSoft": 1,
+ "lensAberration": 1,
+ "lensGrain": 1,
+ "lensVignette": 1,
+ "backdropStrength": 0.62,
+ "backdropSize": 3.4,
+ "fieldSpeed": 0.055,
+ "fieldSwirl": 1.35,
+ "fieldDrift": 0.02,
+ "fieldReach": 34,
+ "fieldSize": 0.085,
+ "fogDensity": 0.028,
+ "exposure": 1,
+ "bloom": 0.42
+}

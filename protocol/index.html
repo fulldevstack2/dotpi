@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07080c"><title>dotpi | From renting to owning</title>
+<meta name="description" content="Every protocol rents its liquidity. dotpi is a concept for owning it instead: keep a share of the fee, buy the position, hold it, and publish the ledger. An explanation, not a live product.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
+<noscript><style>.boot{display:none}.beat{min-height:0;padding:14vh 0}.beat-body{opacity:1!important;transform:none!important}.stage,.rail{display:none}</style></noscript>
+<script src="app.js" defer></script><script type="module" src="scene.js"></script>
+</head>
+<body>
+<a class="skip" href="#beat-0">Skip to the explanation</a>
+
+<div class="boot" id="boot" role="status" aria-label="Loading">
+  <span class="boot-num"><b id="boot-count">0</b><i>%</i></span>
+  <span class="boot-note">3.14159265358979323846264338327950288419716939937510</span>
+  <span class="boot-bar"><u id="boot-bar"></u></span>
+</div>
+
+<div class="stage" aria-hidden="true"><canvas id="scene"></canvas></div>
+
+<header class="head">
+  <a class="mark" href="#top" aria-label="dotpi, back to the start"><b>&#960;</b>dotpi</a>
+  <p class="head-claim">A concept for protocol&#8209;owned liquidity</p>
+  <p class="head-state" id="head-state"><i></i><span id="head-label">The rent</span></p>
+</header>
+
+<nav class="rail" aria-label="Chapters">
+  <a href="#beat-0" data-rail="0" aria-current="location"><b>00</b><span>The rent</span></a>
+  <a href="#beat-1" data-rail="1"><b>01</b><span>The decision</span></a>
+  <a href="#beat-2" data-rail="2"><b>02</b><span>The purchase</span></a>
+  <a href="#beat-3" data-rail="3"><b>03</b><span>The deed</span></a>
+  <a href="#beat-4" data-rail="4"><b>04</b><span>The yield</span></a>
+  <a href="#beat-5" data-rail="5"><b>05</b><span>The ledger</span></a>
+</nav>
+
+<main id="top">
+
+<!-- The thesis, before the story starts. Four words and the whole argument. -->
+<section class="hero" id="hero" aria-labelledby="hero-title">
+  <div class="hero-body">
+    <p class="hero-eyebrow"><b>&#960;</b> dotpi <i>&mdash;</i> protocol&#8209;owned liquidity, a concept</p>
+    <h1 id="hero-title">Rent it,<br>or <em>own</em> it.</h1>
+    <p class="hero-lede">A trading fee can be paid out to strangers, or it can buy the position that pays it. Six steps, in order, and the ledger at the end.</p>
+  </div>
+  <a class="hero-cue" href="#beat-0">
+    <span>Begin at the rent</span>
+    <i aria-hidden="true"></i>
+  </a>
+  <p class="hero-digits" aria-hidden="true">3.14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745</p>
+</section>
+
+<!-- 00 · the antagonist. Rent is money that leaves and does not come back. -->
+<section class="beat" id="beat-0" data-beat="0" aria-labelledby="t0">
+  <div class="beat-body">
+    <p class="eyebrow"><b>00</b> The rent</p>
+    <h1 id="t0">Liquidity is <em>rented.</em></h1>
+    <p class="lede">A protocol pays strangers to provide it. The fee goes out, the liquidity stays only as long as the payments do, and the day they stop the pool empties.</p>
+    <p class="lede">Rent is the only cost that never buys anything.</p>
+    <dl class="readout" aria-label="What renting leaves behind">
+      <div><dt>Paid out</dt><dd class="pending">&mdash;</dd></div>
+      <div><dt>Still owned</dt><dd class="zero">0</dd></div>
+      <div><dt>Comes back</dt><dd class="zero">Nothing</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- 01 · the turn. One decision, and it is the only one in the system. -->
+<section class="beat" id="beat-1" data-beat="1" aria-labelledby="t1">
+  <div class="beat-body">
+    <p class="eyebrow"><b>01</b> The decision</p>
+    <h2 id="t1">Keep a share<br>instead.</h2>
+    <p class="lede">Every fee arrives as a choice: pay all of it out, or hold some back and buy liquidity with it. That is the whole idea, and it is the only decision the protocol ever makes.</p>
+    <div class="control">
+      <label for="split">Move the split</label>
+      <input id="split" type="range" min="0" max="80" step="5" value="50" aria-describedby="split-note">
+      <p class="split-figure"><b id="split-kept">50</b><i>%</i> <span>retained &middot; <b id="split-out">50</b>% paid out</span></p>
+      <p class="note" id="split-note">Illustrative. dotpi has not set a fee rate or an allocation.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 · what the kept share buys: the thing that was being rented. -->
+<section class="beat" id="beat-2" data-beat="2" aria-labelledby="t2">
+  <div class="beat-body">
+    <p class="eyebrow"><b>02</b> The purchase</p>
+    <h2 id="t2">Buy the thing<br>you were renting.</h2>
+    <p class="lede">The retained share buys both sides of a pair and places them in a range. That range is the position: liquidity concentrated between two prices, where the trading actually happens.</p>
+    <dl class="readout" aria-label="The position being bought">
+      <div><dt>Pair</dt><dd class="pending">Not selected</dd></div>
+      <div><dt>Range</dt><dd>Full&#8209;range, illustrative</dd></div>
+      <div><dt>Venue</dt><dd class="pending">Not selected</dd></div>
+    </dl>
+    <button class="action" id="trade" disabled><span>Send a trade through it</span><b aria-hidden="true">&#8594;</b></button>
+    <p class="note" id="trade-note" role="status">A trade crossing the range pays a fee to whoever owns it. Illustration only &mdash; nothing is transacted.</p>
+  </div>
+</section>
+
+<!-- 03 · ownership is a claim, not custody. Nothing here moves again. -->
+<section class="beat" id="beat-3" data-beat="3" aria-labelledby="t3">
+  <div class="beat-body">
+    <p class="eyebrow"><b>03</b> The deed</p>
+    <h2 id="t3">The pool is shared.<br>The position is <em>owned.</em></h2>
+    <p class="lede">A concentrated position is a token in its own right &mdash; an identifier, a pair, two ticks. Anyone may trade against the pool. Only the holder of that token owns the claim on it and on the fees it earns.</p>
+    <p class="lede">Owned is not the same as safe. The assets in it can fall, and a range can end up on the wrong side of the price.</p>
+    <dl class="readout deed" aria-label="The position token">
+      <div><dt>Token ID</dt><dd class="pending">&mdash;</dd></div>
+      <div><dt>Holder</dt><dd class="pending">Treasury, unpublished</dd></div>
+      <div><dt>Withdrawable by</dt><dd>No one, by design</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- 04 · the return, on two legs, and the part that loops back to 01. -->
+<section class="beat" id="beat-4" data-beat="4" aria-labelledby="t4">
+  <div class="beat-body">
+    <p class="eyebrow"><b>04</b> The yield</p>
+    <h2 id="t4">It pays on<br><em>two legs.</em></h2>
+    <p class="lede">The first leg is the share of each fee that was never retained. The second is what the owned position earns from other people trading against it &mdash; the leg that only exists because of the decision in&nbsp;01.</p>
+    <p class="lede">Part of the second leg buys more position, which is where this returns to the beginning.</p>
+    <div class="legs">
+      <div class="leg"><b>Leg one</b><span>The paid&#8209;out share</span><i>Depends on trading volume</i></div>
+      <div class="leg"><b>Leg two</b><span>Fees the position earns</span><i>Depends on trades crossing the range</i></div>
+    </div>
+    <button class="action quiet" id="quiet" aria-pressed="false"><span>Quiet the market</span><b aria-hidden="true">&#8600;</b></button>
+    <p class="note" id="quiet-note" role="status">No trades, no fees. Ownership survives a quiet market; income does not.</p>
+  </div>
+</section>
+
+<!-- 05 · the payoff. Proof, including the number that looks bad. -->
+<section class="beat" id="beat-5" data-beat="5" aria-labelledby="t5">
+  <div class="beat-body wide">
+    <p class="eyebrow"><b>05</b> The ledger</p>
+    <h2 id="t5">Then show<br>the receipts.</h2>
+    <p class="lede">Owning it only means something if it can be checked. Every field below is one dotpi intends to publish, read from the chain rather than reported by hand &mdash; including the two that make it look worse.</p>
+    <div class="ledger" role="table" aria-label="Fields dotpi intends to publish">
+      <div class="ledger-row ledger-head" role="row">
+        <span role="columnheader">Field</span><span role="columnheader">Method</span><span role="columnheader">Value</span>
+      </div>
+      <div class="ledger-row" role="row">
+        <span role="cell"><b>Treasury NAV</b></span>
+        <span role="cell">Owned positions marked to market at the current tick</span>
+        <span role="cell" class="pending">&mdash;</span>
+      </div>
+      <div class="ledger-row" role="row">
+        <span role="cell"><b>Fees earned</b></span>
+        <span role="cell">Collected and uncollected, summed across positions</span>
+        <span role="cell" class="pending">&mdash;</span>
+      </div>
+      <div class="ledger-row flag" role="row">
+        <span role="cell"><b>Divergence loss</b></span>
+        <span role="cell">What the position gave up against simply holding the two assets</span>
+        <span role="cell" class="pending">&mdash;</span>
+      </div>
+      <div class="ledger-row flag" role="row">
+        <span role="cell"><b>Net against holding</b></span>
+        <span role="cell">Fees earned minus divergence loss. Can be negative</span>
+        <span role="cell" class="pending">&mdash;</span>
+      </div>
+      <div class="ledger-row" role="row">
+        <span role="cell"><b>Position feed</b></span>
+        <span role="cell">Every deposit, withdrawal and collection, priced at execution</span>
+        <span role="cell" class="pending">&mdash;</span>
+      </div>
+      <div class="ledger-row" role="row">
+        <span role="cell"><b>Addresses</b></span>
+        <span role="cell">Contracts, treasury wallet, pools &mdash; printed, not linked to</span>
+        <span role="cell" class="pending">&mdash;</span>
+      </div>
+    </div>
+    <p class="dash-note"><b>Every value is a dash on purpose.</b> Nothing is deployed, so there is nothing to read. A dash is what an unpublished number looks like; an estimate in its place would be a claim.</p>
+  </div>
+</section>
+
+<section class="close" id="close" aria-labelledby="tc">
+  <div class="close-body">
+    <p class="eyebrow">Where this returns to</p>
+    <h2 id="tc">Rent buys nothing.<br>A position keeps working.</h2>
+    <p class="lede">Keep a share. Buy the pair. Own the claim. Publish what it did, including the parts that went against you. Then do it again with what came back.</p>
+    <button class="restart" id="restart">Start again at the rent <b aria-hidden="true">&#8635;</b></button>
+    <p class="gate" id="gate">
+      <span class="gate-dial" aria-hidden="true"><i id="gate-fill"></i></span>
+      <span class="gate-copy">Keep scrolling to run the cycle again<b id="cycle" hidden>01</b></span>
+    </p>
+  </div>
+  <dl class="close-facts">
+    <div><dt>Status</dt><dd>Concept. No contracts, no positions, no token.</dd></div>
+    <div><dt>Before launch</dt><dd>Contract code and addresses, fee rate, allocation limits, initial pairs, distribution and reinvestment rules.</dd></div>
+    <div><dt>Risks</dt><dd>Trading can dry up. Assets can fall. A range can sit on the wrong side of the price. Liquidity positions carry market and smart&#8209;contract risk. No returns are promised.</dd></div>
+  </dl>
+</section>
+
+</main>
+
+<div class="veil" id="veil" aria-hidden="true"></div>
+
+<footer class="foot">
+  <span class="foot-mark"><b>&#960;</b>dotpi</span>
+  <p>An independent Web3 protocol concept. This page explains a mechanism. It is not an offer, not advice, and not a live transaction.</p>
+  <span class="foot-year">2026</span>
+</footer>
+
+<div class="tools">
+  <span id="scene-status" role="status">Loading</span>
+  <button id="motion" aria-pressed="false">Motion <b>on</b></button>
+</div>
+</body>
+</html>
