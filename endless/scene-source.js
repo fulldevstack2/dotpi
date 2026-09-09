@@ -328,42 +328,76 @@ function boot(){
     return p;
   }
   const plate=(x0,y0,x1,y1)=>quad(x0,y0,x1,y0,x1,y1,x0,y1);
+  /* Three separate strokes rather than one welded plate, each set at its own
+     depth. A single extrusion read as a flat cutout: turning it showed one
+     silhouette and nothing else. Staggered, the bar sits proudly of the legs
+     and the mark has an interior to look into as it rotates. */
   const PI_DEPTH=.30;
-  const piGeo=new THREE.ExtrudeGeometry(
-    [plate(44,8,126,19),quad(58,19,74,19,64,64,48,64),plate(96,19,112,64)],
-    {depth:PI_DEPTH,bevelEnabled:true,bevelThickness:.04,bevelSize:.035,
-     bevelSegments:2,curveSegments:4}
-  );
-  // Only the extrusion axis needs centring. The plates are already symmetric
-  // about the origin in x and y by construction.
-  piGeo.translate(0,0,-PI_DEPTH/2);
-  /* Less metallic than the ring on purpose. At metalness .94 the plate has
-     almost no diffuse term, so it showed only what the dark environment gave
-     it back and sat in the middle of the frame as a black silhouette next to a
-     lit dot. Dialled back, it takes the key light and reads as machined metal
-     that is actually being lit. */
-  const piMat=new THREE.MeshStandardMaterial({
-    color:0x8fa2c4,metalness:.42,roughness:.38,envMap,envMapIntensity:1,
+  const STROKES=[
+    {shape:plate(44,8,126,19),z:.11},                   // bar, proud of the legs
+    {shape:quad(58,19,74,19,64,64,48,64),z:-.05},       // left leg, tapered
+    {shape:plate(96,19,112,64),z:.03},                  // right leg
+  ];
+  /* A thin-film coat over machined steel. The hue shifts through the accent
+     pair with the viewing angle rather than on a colour cycle, so what
+     animates the mark is the fact that it is turning. Flat grey steel was the
+     honest choice and it was also inert. */
+  const piMat=new THREE.MeshPhysicalMaterial({
+    color:0x24314c,metalness:.66,roughness:.26,
+    envMap,envMapIntensity:1.05,
+    clearcoat:.85,clearcoatRoughness:.18,
+    // Tempered. At full strength the film went flat mint across whole faces
+    // and started competing with the accent word in the headline beside it.
+    iridescence:.62,iridescenceIOR:1.4,iridescenceThicknessRange:[180,620],
     emissive:new THREE.Color(0x5ff0d4),emissiveIntensity:0,
   });
 
-  // The dot takes the accent, because it is the namesake and because in this
-  // scene it is the same object as a unit of fee arriving on the stream.
+  const piStrokes=new THREE.Group();
+  for(const s of STROKES){
+    const g=new THREE.ExtrudeGeometry(s.shape,{
+      depth:PI_DEPTH,bevelEnabled:true,bevelThickness:.04,bevelSize:.035,
+      bevelSegments:2,curveSegments:4,
+    });
+    // Only the extrusion axis needs centring. The plates are already
+    // symmetric about the origin in x and y by construction.
+    g.translate(0,0,-PI_DEPTH/2);
+    const m=new THREE.Mesh(g,piMat);
+    m.position.z=s.z;
+    piStrokes.add(m);
+  }
+
+  /* The dot is a light rather than a bead of paint. Its emissive runs past the
+     bloom threshold so it actually throws a glow, and it breathes. */
   const dotMat=new THREE.MeshStandardMaterial({
-    color:0x123a3a,metalness:.86,roughness:.22,envMap,envMapIntensity:1.2,
-    emissive:new THREE.Color(0x5ff0d4),emissiveIntensity:.3,
+    color:0x0b2a2a,metalness:.4,roughness:.2,envMap,envMapIntensity:1.2,
+    emissive:new THREE.Color(0x7dfbe4),emissiveIntensity:2,
   });
-  const dotMesh=new THREE.Mesh(new THREE.SphereGeometry(13*S,32,24),dotMat);
+  const DOT_R=13*S;
+  const dotMesh=new THREE.Mesh(new THREE.SphereGeometry(DOT_R,32,24),dotMat);
   dotMesh.position.set(mx(18),my(51),0);
+
+  /* The dot stays parked beside the pi. An earlier pass had it orbiting the
+     mark once per page, which was a nice piece of motion and destroyed the
+     thing it was decorating: for most of the page there was no lockup, just a
+     pi with a light wandering around it. It is a wordmark first.
+
+     What it does instead is throw light. A small accent lamp sits inside it,
+     so the dot lights the near edge of the pi and the mark is lit by its own
+     namesake rather than only by the room. */
+  const dotLamp=new THREE.PointLight(0x5ff0d4,0,4.2,2);
+  dotLamp.position.copy(dotMesh.position);
 
   const lockup=new THREE.Group();
   const lockInner=new THREE.Group();
-  lockInner.add(new THREE.Mesh(piGeo,piMat),dotMesh);
+  lockInner.add(piStrokes,dotMesh,dotLamp);
   // The dot sits well to the left of the pi, so the pair is not centred on the
   // pi. Shifting the inner group puts the whole lockup on the ring's axis.
-  lockInner.position.x=-(mx(18)-13*S+mx(126))/2;
+  lockInner.position.x=-(mx(18)-DOT_R+mx(126))/2;
   lockup.add(lockInner);
-  lockup.scale.setScalar(1.02);
+  /* Sized to the same footprint the bare pi had. Adding the dot made the
+     lockup a third wider, and at the near-edge-on beats it pushed out across
+     the right-hand column and sat under the readouts. */
+  lockup.scale.setScalar(.86);
   ringGroup.add(lockup);
   /* The gate: where a fee meets the loop. A small index mark so the arrival
      point is a place rather than an arbitrary spot on a circle. */
@@ -898,7 +932,13 @@ function boot(){
     lockup.rotation.x=Math.sin(clock*.14)*.05;
     // Low enough to read as metal taking the accent rather than as a lamp.
     piMat.emissiveIntensity=gate*.20;
-    dotMat.emissiveIntensity=.22+gate*.40;
+
+    /* The dot breathes, and its lamp breathes with it, so the light it throws
+       onto the pi rises and falls rather than sitting at one level. */
+    const breath=.5+.5*Math.sin(clock*1.7);
+    dotMat.emissiveIntensity=1.5+breath*.7+gate*.5;
+    dotMesh.scale.setScalar(1+breath*.055);
+    dotLamp.intensity=(2.4+breath*1.6)*lerp(.55,1,intro);
     /* On a phone the lockup has a band of its own at the top of the opening
        frame and nowhere to go after that, because the copy blocks on the beats
        start high. Past the hero it stops reflecting and drops back to a

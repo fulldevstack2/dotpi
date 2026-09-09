@@ -61,13 +61,20 @@
 
 <!-- The count is the brand. dotpi is a number, and an endless one, so its own
      decimals stream underneath while the ring compiles. -->
-<div class="boot" id="boot" role="status" aria-label="Loading">
+<div class="boot" id="boot" role="status" aria-label="Loading dotpi">
   <div class="boot-inner">
     <svg class="boot-glyph" viewBox="0 0 132 72" aria-hidden="true" focusable="false"><use href="#dotpi-mark"/></svg>
-    <p class="boot-num" id="boot-pi">3</p>
-    <p class="boot-digits" id="boot-digits">3.14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745</p>
+    <!-- One slot per character, each reserving its own width, so the digits
+         arrive in place instead of shunting the figure sideways as it grows. -->
+    <p class="boot-num" id="boot-pi" aria-hidden="true"><i>3</i><i>.</i><i>1</i><i>4</i><i>2</i></p>
+    <!-- Two identical strips side by side, each sliding a full width, which
+         loops seamlessly and costs the main thread nothing. -->
+    <div class="boot-strip" aria-hidden="true">
+      <span>3.14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745</span>
+      <span>3.14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745</span>
+    </div>
     <span class="boot-bar"><u id="boot-bar"></u></span>
-    <p class="boot-pct"><b id="boot-count">0</b>%</p>
+    <p class="boot-pct" aria-hidden="true"><b id="boot-count">0</b>%</p>
   </div>
 </div>
 

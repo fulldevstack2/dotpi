@@ -128,10 +128,11 @@
   function follow(now){
     requestAnimationFrame(follow);
     const dt=Math.min(.05,(now-mark)/1000||.016);mark=now;
+    bootFrame(dt);
     glide(dt);
-    const target=measure();
-    shown=reduced.matches?target:shown+(target-shown)*(1-Math.exp(-8*dt));
-    if(Math.abs(target-shown)<.0004)shown=target;
+    const at=measure();
+    shown=reduced.matches?at:shown+(at-shown)*(1-Math.exp(-8*dt));
+    if(Math.abs(at-shown)<.0004)shown=at;
     paint();
   }
   requestAnimationFrame(follow);
@@ -238,42 +239,53 @@
   /* ------------------------------------------------------------------ loader
      The count is the brand — dotpi is a number, and an endless one — and the
      digits underneath are pi's own, running past while the ring compiles. */
-  const bootBar=$('#boot-bar'),bootCount=$('#boot-count'),bootDigits=$('#boot-digits');
-  const bootPi=$('#boot-pi');
-  const digits=bootDigits.textContent;
-  /* The figure gains a decimal place as the ring compiles, so what is counting
-     up is pi rather than a percentage. Each step is pi correctly rounded to
-     that many places, which is why it finishes on 3.142 and not 3.141. */
-  const PI_STEPS=['3','3.1','3.14','3.142'];
-  let step=0,digitAt=0;
-  const boot=fraction=>{
-    if(fraction<=step)return;
-    step=fraction;
-    bootBar.style.transform='scaleX('+fraction.toFixed(3)+')';
-    bootCount.textContent=String(Math.round(fraction*100));
-    bootPi.textContent=PI_STEPS[Math.min(PI_STEPS.length-1,Math.floor(fraction*(PI_STEPS.length-1)))];
-  };
-  state.boot=boot;
-  boot(.06);
-  const scroller=setInterval(()=>{
-    digitAt=(digitAt+1)%digits.length;
-    bootDigits.textContent=digits.slice(digitAt)+digits.slice(0,digitAt);
-  },90);
-  document.fonts?.ready.then(()=>boot(.4));
-  addEventListener('load',()=>boot(.68));
-  const release=setTimeout(()=>{if(!state.ready)root.classList.add('scene-ready');},9000);
-  const settle=()=>{clearInterval(scroller);bootDigits.textContent=digits;};
-  state.markReady=()=>{
-    clearTimeout(release);boot(1);settle();
-    state.ready=true;
-    requestAnimationFrame(()=>root.classList.add('scene-ready'));
-  };
-  state.markFailed=()=>{
-    clearTimeout(release);boot(1);settle();
-    state.ready=false;
-    root.classList.remove('scene-ready');
-    root.classList.add('scene-ready','scene-failed');
-  };
+  const bootBar=$('#boot-bar'),bootCount=$('#boot-count');
+  const bootDigits=[...$('#boot-pi').children];
+  // Where each character of 3.142 arrives. The point and the first decimal
+  // land close together, so "3." reads as one move rather than two.
+  const DIGIT_AT=[0,.28,.40,.68,.92];
+  let target=.05,progress=0,hold=0,revealed=false,failed=false,pctShown=-1;
+
+  /* Progress is a target and a follower rather than a value.
+     Loading reports arrive in four or five lumps, and writing them straight to
+     the bar made it jump four times and stop, which is what made this feel
+     cheap. The follower eases toward whatever has been reported, so the bar,
+     the count and the digits are continuous however coarse the reports are.
+
+     The reveal waits on the follower and not on the report, which also means
+     an instant load still plays the sequence instead of flashing past it. */
+  state.boot=fraction=>{target=Math.max(target,Math.min(1,fraction));};
+
+  function bootFrame(dt){
+    if(revealed)return;
+    /* A steady climb toward whatever has been reported, rather than an
+       exponential ease. Easing toward the target covered most of the distance
+       in the first few frames and then crawled the last three percent for a
+       second, so the digits all landed at the start and the bar looked like it
+       had stalled. Linear also keeps the reveals evenly spaced, and it stops
+       dead at the reported figure on a slow connection, which is honest. */
+    progress=Math.min(target,progress+.58*dt);
+    bootBar.style.transform='scaleX('+progress.toFixed(4)+')';
+    const pct=Math.round(progress*100);
+    if(pct!==pctShown){pctShown=pct;bootCount.textContent=String(pct);}
+    for(let i=0;i<bootDigits.length;i++){
+      if(progress>=DIGIT_AT[i])bootDigits[i].classList.add('on');
+    }
+    // A beat on the finished figure, so 3.142 is read rather than glimpsed on
+    // its way off the screen.
+    if(progress>=1&&(hold+=dt)>.42){
+      revealed=true;
+      root.classList.add('scene-ready');
+      if(failed)root.classList.add('scene-failed');
+    }
+  }
+
+  document.fonts?.ready.then(()=>state.boot(.42));
+  addEventListener('load',()=>state.boot(.72));
+  // If the ring never reports in, the page is handed over anyway.
+  const release=setTimeout(()=>state.boot(1),9000);
+  state.markReady=()=>{clearTimeout(release);state.ready=true;state.boot(1);};
+  state.markFailed=()=>{clearTimeout(release);state.ready=false;failed=true;state.boot(1);};
 
   /* ---------------------------------------------------------------- controls
      One, and it is the motion switch. There were two others: a slider that set
