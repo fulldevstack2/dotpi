@@ -343,12 +343,16 @@ function boot(){
      animates the mark is the fact that it is turning. Flat grey steel was the
      honest choice and it was also inert. */
   const piMat=new THREE.MeshPhysicalMaterial({
-    color:0x24314c,metalness:.66,roughness:.26,
-    envMap,envMapIntensity:1.05,
+    /* Light steel and only lightly metallic. Darkening the base and pushing
+       metalness up is what sent the plate back to a silhouette at the opening,
+       where the key is deliberately the dimmest on the page: metalness scales
+       the diffuse term away, and diffuse is all the mark has to read by there. */
+    color:0x8296bc,metalness:.44,roughness:.3,
+    envMap,envMapIntensity:1.15,
     clearcoat:.85,clearcoatRoughness:.18,
     // Tempered. At full strength the film went flat mint across whole faces
     // and started competing with the accent word in the headline beside it.
-    iridescence:.62,iridescenceIOR:1.4,iridescenceThicknessRange:[180,620],
+    iridescence:.55,iridescenceIOR:1.4,iridescenceThicknessRange:[180,620],
     emissive:new THREE.Color(0x5ff0d4),emissiveIntensity:0,
   });
 
@@ -384,7 +388,10 @@ function boot(){
      What it does instead is throw light. A small accent lamp sits inside it,
      so the dot lights the near edge of the pi and the mark is lit by its own
      namesake rather than only by the room. */
-  const dotLamp=new THREE.PointLight(0x5ff0d4,0,4.2,2);
+  // Intensity is in candela and falls off with the square of the distance, so
+  // the useful numbers here are an order of magnitude above the directional
+  // lights above. A value in single digits does nothing at all.
+  const dotLamp=new THREE.PointLight(0x5ff0d4,0,5.5,2);
   dotLamp.position.copy(dotMesh.position);
 
   const lockup=new THREE.Group();
@@ -938,7 +945,7 @@ function boot(){
     const breath=.5+.5*Math.sin(clock*1.7);
     dotMat.emissiveIntensity=1.5+breath*.7+gate*.5;
     dotMesh.scale.setScalar(1+breath*.055);
-    dotLamp.intensity=(2.4+breath*1.6)*lerp(.55,1,intro);
+    dotLamp.intensity=(22+breath*13)*lerp(.5,1,intro);
     /* On a phone the lockup has a band of its own at the top of the opening
        frame and nowhere to go after that, because the copy blocks on the beats
        start high. Past the hero it stops reflecting and drops back to a
