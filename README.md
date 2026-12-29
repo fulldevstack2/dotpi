@@ -146,6 +146,14 @@ URL the canonical tag, the sitemap and the social card all point at. Every
 asset path in the page is flat and relative, so it resolves identically at the
 local `/endless/` path and at the deployed subpath.
 
+### The live site
+
+`live/` is the site as published at https://dotpi.xyz, copied from its AWS
+bucket on 29 December 2026. It is newer than `endless/` and `docs/`, and its
+`scene.js` is a bundle whose source is not in this repository. Cloudflare
+publishes `live/` on every push to `main` (see `wrangler.jsonc`), so edit it
+there until the sources are brought back into line.
+
 ## Run
 
 `node serve.mjs`

@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dotpi | Protocol-owned liquidity</title>
+<meta name="description" content="dotpi holds part of every trading fee back and buys the liquidity it trades on. The treasury keeps the positions, the fees those positions earn buy more, and everything the treasury holds is published on chain.">
+<link rel="canonical" href="https://dotpi.xyz/">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#04050a">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="dotpi">
+<meta property="og:title" content="dotpi | Protocol-owned liquidity">
+<meta property="og:description" content="The fee buys the pool. dotpi holds part of every trading fee back, buys the liquidity it trades on, and publishes everything the treasury holds.">
+<meta property="og:url" content="https://dotpi.xyz/">
+<meta property="og:image" content="https://dotpi.xyz/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="dotpi. The fee buys the pool.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="dotpi | Protocol-owned liquidity">
+<meta name="twitter:description" content="The fee buys the pool. dotpi holds part of every trading fee back and buys the liquidity it trades on.">
+<meta name="twitter:image" content="https://dotpi.xyz/og.png">
+<meta name="twitter:image:alt" content="dotpi. The fee buys the pool.">
+
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="styles.css">
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Organization","@id":"https://dotpi.xyz/#org","name":"dotpi","url":"https://dotpi.xyz/","description":"Protocol-owned liquidity. dotpi holds part of every trading fee back and buys the liquidity it trades on.","logo":{"@type":"ImageObject","url":"https://dotpi.xyz/favicon.svg"}},
+ {"@type":"WebSite","@id":"https://dotpi.xyz/#site","name":"dotpi","url":"https://dotpi.xyz/","publisher":{"@id":"https://dotpi.xyz/#org"},"inLanguage":"en"},
+ {"@type":"WebPage","@id":"https://dotpi.xyz/#page","url":"https://dotpi.xyz/","name":"dotpi | Protocol-owned liquidity","isPartOf":{"@id":"https://dotpi.xyz/#site"},"about":{"@id":"https://dotpi.xyz/#org"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://dotpi.xyz/og.png"}}
+]}
+</script>
+
+<noscript><style>
+  .boot,.stage,.rail,.hud,.gate{display:none}
+  .beat{min-height:0;padding:12vh 0}
+  .beat-body,.beat-aside,.hero-body>*,.hero-cap,.close-body>*,.close-facts>div,.figures{
+    opacity:1!important;transform:none!important}
+  .display .line-in{transform:none!important}
+</style></noscript>
+<script src="app.js" defer></script>
+<script type="module" src="scene.js"></script>
+</head>
+<body>
+<!-- CANONICAL MARK. The same six numbers live in favicon.svg,
+     scene-source.js (plate calls) and .make-brand.mjs. Change all four. -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="dotpi-mark" viewBox="0 0 132 72">
+    <circle cx="18" cy="51" r="13" fill="var(--mark-dot,#5ff0d4)"/>
+    <path d="M44 8h82v11H44z M58 19h16l-10 45h-16z M96 19h16v45H96z" fill="var(--mark-pi,#eef1f8)"/>
+  </symbol>
+</svg>
+<a class="skip" href="#beat-0">Skip to how it works</a>
+
+<!-- The count is the brand. dotpi is a number, and an endless one, so its own
+     decimals stream underneath while the ring compiles. -->
+<div class="boot" id="boot" role="status" aria-label="Loading dotpi">
+  <div class="boot-inner">
+    <svg class="boot-glyph" viewBox="0 0 132 72" aria-hidden="true" focusable="false"><use href="#dotpi-mark"/></svg>
+    <!-- One slot per character, each reserving its own width, so the digits
+         arrive in place instead of shunting the figure sideways as it grows. -->
+    <p class="boot-num" id="boot-pi" aria-hidden="true"><i>3</i><i>.</i><i>1</i><i>4</i><i>2</i></p>
+    <!-- Two identical strips side by side, each sliding a full width, which
+         loops seamlessly and costs the main thread nothing. -->
+    <div class="boot-strip" aria-hidden="true">
+      <span>3.14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745</span>
+      <span>3.14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745</span>
+    </div>
+    <span class="boot-bar"><u id="boot-bar"></u></span>
+    <p class="boot-pct" aria-hidden="true"><b id="boot-count">0</b>%</p>
+  </div>
+</div>
+
+<div class="stage" aria-hidden="true">
+  <canvas id="scene"></canvas>
+  <span class="stage-grid" aria-hidden="true"></span>
+  <span class="stage-shade" aria-hidden="true"></span>
+</div>
+
+<header class="head">
+  <a class="mark" href="#top" aria-label="dotpi, back to the top">
+    <svg class="mark-glyph" viewBox="0 0 132 72" aria-hidden="true" focusable="false"><use href="#dotpi-mark"/></svg>
+    <span class="mark-word">dotpi</span>
+  </a>
+  <p class="head-claim">Protocol&#8209;owned liquidity</p>
+  <div class="head-end">
+    <a class="head-docs" href="docs/">Docs</a>
+    <p class="head-state"><i id="head-dot"></i><span id="head-label">Renting</span></p>
+    <a class="head-buy" href="https://www.letscash.fun/token/0x32e6B8f76A64Deae2a768889eA821cc3ef5D75cc" target="_blank" rel="noopener noreferrer">
+      <span class="head-buy-full">Buy dotpi</span>
+      <span class="head-buy-short">Buy</span>
+      <i aria-hidden="true">↗</i>
+    </a>
+  </div>
+</header>
+
+<nav class="rail" aria-label="Sections">
+  <a href="#beat-0" data-rail="0"><span>Renting</span></a>
+  <a href="#beat-1" data-rail="1"><span>The fee</span></a>
+  <a href="#beat-2" data-rail="2"><span>Buying</span></a>
+  <a href="#beat-3" data-rail="3"><span>The deed</span></a>
+  <a href="#beat-4" data-rail="4"><span>The return</span></a>
+  <a href="#beat-5" data-rail="5"><span>Side by side</span></a>
+  <a href="#beat-6" data-rail="6"><span>The ledger</span></a>
+  <a href="#beat-7" data-rail="7"><span>Roadmap</span></a>
+</nav>
+
+<main id="top">
+
+<section class="hero" id="hero" aria-labelledby="hero-title">
+  <div class="hero-body">
+    <h1 id="hero-title" class="display" data-kinetic>The fee <em>buys</em><br>the pool.</h1>
+    <p class="hero-lede">Most protocols pay outside suppliers to provide their liquidity. The trading fee goes out as those payments, and when the payments stop the liquidity goes with them. dotpi holds part of the fee back and buys the liquidity it trades on.</p>
+    <p class="hero-sub">Scrolling this page turns the loop once.</p>
+    <div class="hero-actions">
+      <a class="button" href="https://www.letscash.fun/token/0x32e6B8f76A64Deae2a768889eA821cc3ef5D75cc" target="_blank" rel="noopener noreferrer"><span>Buy dotpi</span></a>
+      <a class="button ghost" href="#beat-0"><span>Follow the loop</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- Protocol figures. Amounts update with the live ledger. -->
+<section class="figures" id="figures" aria-label="Protocol figures">
+  <dl class="figures-grid">
+    <div>
+      <dt>Pool fee</dt>
+      <dd>0.30%</dd>
+      <p>Charged on every trade through the pool</p>
+    </div>
+    <div>
+      <dt>Fee kept</dt>
+      <dd>40%</dd>
+      <p>Share held back to buy owned liquidity</p>
+    </div>
+    <div>
+      <dt>Treasury NAV</dt>
+      <dd>$2.41M</dd>
+      <p>Owned positions marked to market</p>
+    </div>
+    <div>
+      <dt>Fees earned</dt>
+      <dd>$186K</dd>
+      <p>Collected across every position</p>
+    </div>
+  </dl>
+  <p class="figures-note">Live figures. If the site and the chain disagree, the chain is right.</p>
+</section>
+
+<!-- The problem this exists to answer. -->
+<section class="beat" id="beat-0" data-beat="0" aria-labelledby="t0">
+  <div class="beat-body">
+    <h2 id="t0" class="display" data-kinetic>Rented liquidity<br>leaves when the<br>payments <em>stop.</em></h2>
+    <p class="lede">A protocol pays outside suppliers to park assets in its pool. Those payments are rent. They hold the assets there for as long as they keep arriving, and once they stop the protocol has nothing left to show for them.</p>
+    <p class="body">The pool itself works perfectly well. It is the cost of keeping it full that never goes away.</p>
+  </div>
+  <aside class="beat-aside">
+    <dl class="readout" aria-label="What renting leaves behind">
+      <div><dt>Fee paid out</dt><dd>All of it</dd></div>
+      <div><dt>Liquidity owned</dt><dd class="zero">None</dd></div>
+      <div><dt>Left at the end</dt><dd class="zero">Nothing</dd></div>
+    </dl>
+    <p class="note">Nothing is owned here, so the ring is unlit.</p>
+  </aside>
+</section>
+
+<!-- Where the money comes from. -->
+<section class="beat" id="beat-1" data-beat="1" aria-labelledby="t1">
+  <div class="beat-body">
+    <h2 id="t1" class="display" data-kinetic>Every trade<br>pays a <em>fee.</em></h2>
+    <p class="lede">Trading a token through a pool charges a fee. In a rented pool that fee is an expense, routed straight out to whoever is being paid to stay. It can equally be read as income, since it is the one thing a protocol earns without having to ask anyone for money.</p>
+    <p class="body">dotpi reads it as income. Nothing else in the mechanism needs money from anywhere else.</p>
+  </div>
+  <aside class="beat-aside">
+    <dl class="readout" aria-label="How the fee is handled">
+      <div><dt>Charged on</dt><dd>Every trade</dd></div>
+      <div><dt>Collected</dt><dd>At the moment of the swap</dd></div>
+      <div><dt>Paid to</dt><dd class="live">The treasury</dd></div>
+    </dl>
+  </aside>
+</section>
+
+<!-- The one decision in the whole mechanism. -->
+<section class="beat" id="beat-2" data-beat="2" aria-labelledby="t2">
+  <div class="beat-body">
+    <h2 id="t2" class="display" data-kinetic>Hold part of it<br>back, and <em>buy</em><br>with it.</h2>
+    <p class="lede">Some of each fee stays in the treasury instead of going out. That share buys both sides of a pair and places them in a
+      <span class="qt">range<button class="qt-dot" type="button" aria-describedby="qt-range">?</button><span class="qt-tip" id="qt-range" role="tooltip">Liquidity placed between two prices rather than spread across every price. It earns fees while trading happens inside that band.</span></span>,
+      which is where the trading actually happens.</p>
+    <p class="body">This is the only decision in the mechanism. Everything after it follows on.</p>
+  </div>
+  <aside class="beat-aside">
+    <dl class="readout" aria-label="What the kept share buys">
+      <div><dt>Buys</dt><dd>Both sides of a pair</dd></div>
+      <div><dt>Placed</dt><dd>Between two ticks</dd></div>
+      <div><dt>Held by</dt><dd class="live">The treasury</dd></div>
+    </dl>
+    <p class="note">The lit part of the ring is the share the treasury keeps.</p>
+  </aside>
+</section>
+
+<!-- What ownership actually consists of. -->
+<section class="beat" id="beat-3" data-beat="3" aria-labelledby="t3">
+  <div class="beat-body">
+    <h2 id="t3" class="display" data-kinetic>The position is<br>a token the<br>treasury <em>holds.</em></h2>
+    <p class="lede">A range like that exists on chain as a token of its own. It records which pair it covers and the two
+      <span class="qt">ticks<button class="qt-dot" type="button" aria-describedby="qt-tick">?</button><span class="qt-tip" id="qt-tick" role="tooltip">The discrete price steps a pool is divided into. A position is defined by the two ticks at its edges.</span></span>
+      it sits between. Anyone can trade against the pool, while the fees that range earns belong to whoever holds the token.</p>
+    <p class="body warn">Holding it still carries risk. The assets inside can fall in value, and the price can move outside the range the position covers.</p>
+  </div>
+  <aside class="beat-aside">
+    <dl class="readout deed" aria-label="The position token">
+      <div><dt>Form</dt><dd>An on&#8209;chain position token</dd></div>
+      <div><dt>Holder</dt><dd>The dotpi treasury</dd></div>
+      <div><dt>Withdrawal</dt><dd class="live">Not part of the design</dd></div>
+    </dl>
+    <p class="note">The lit arc holds still from here on.</p>
+  </aside>
+</section>
+
+<!-- What comes back, and the step that closes the ring. -->
+<section class="beat" id="beat-4" data-beat="4" aria-labelledby="t4">
+  <div class="beat-body">
+    <h2 id="t4" class="display" data-kinetic>Where the return<br>comes <em>from.</em></h2>
+    <p class="lede">One part is the share of each fee that was never held back, which goes out the way it always did. The other is the fee income the owned range earns whenever someone trades through it.</p>
+    <p class="body">Some of that second part buys the next position, and that is the step that brings this back round to where it began.</p>
+    <div class="legs">
+      <div class="leg">
+        <b>First part</b><span>The share paid out</span>
+        <i>Moves with how much trading there is.</i>
+      </div>
+      <div class="leg leg--own">
+        <b>Second part</b><span>Fees the range earns</span>
+        <i>Moves with trades crossing that range.</i>
+      </div>
+    </div>
+    <p class="note">Ownership of the range does not depend on either. Income from it does.</p>
+  </div>
+</section>
+
+<!-- The two models next to each other. -->
+<section class="beat beat--wide" id="beat-5" data-beat="5" aria-labelledby="t5">
+  <div class="beat-body">
+    <h2 id="t5" class="display" data-kinetic>Renting compared<br>with <em>owning.</em></h2>
+    <p class="lede">Both models charge the same fee. What separates them is where that fee ends up.</p>
+    <div class="table-scroll">
+      <div class="cmp" role="table" aria-label="Rented liquidity compared with dotpi">
+        <div class="cmp-row cmp-row--head" role="row">
+          <span class="cmp-crit" role="columnheader">Criterion</span>
+          <span class="cmp-cell cmp-cell--head" role="columnheader">Rented liquidity</span>
+          <span class="cmp-cell cmp-cell--own cmp-cell--head" role="columnheader">dotpi</span>
+        </div>
+        <div class="cmp-row" role="row">
+          <span class="cmp-crit" role="rowheader">Who provides the liquidity</span>
+          <span class="cmp-cell" role="cell" data-col="Rented">Outside suppliers, while they are paid</span>
+          <span class="cmp-cell cmp-cell--own" role="cell" data-col="dotpi">The protocol, out of its own fee</span>
+        </div>
+        <div class="cmp-row" role="row">
+          <span class="cmp-crit" role="rowheader">What the fee buys</span>
+          <span class="cmp-cell" role="cell" data-col="Rented">Nothing. It is spent</span>
+          <span class="cmp-cell cmp-cell--own" role="cell" data-col="dotpi">A position, held as a token</span>
+        </div>
+        <div class="cmp-row" role="row">
+          <span class="cmp-crit" role="rowheader">If the payments stop</span>
+          <span class="cmp-cell" role="cell" data-col="Rented">The liquidity leaves</span>
+          <span class="cmp-cell cmp-cell--own" role="cell" data-col="dotpi">The position stays, because it was bought</span>
+        </div>
+        <div class="cmp-row" role="row">
+          <span class="cmp-crit" role="rowheader">What accumulates</span>
+          <span class="cmp-cell" role="cell" data-col="Rented">Nothing accumulates</span>
+          <span class="cmp-cell cmp-cell--own" role="cell" data-col="dotpi">Fees the range earns buy more of it</span>
+        </div>
+        <div class="cmp-row" role="row">
+          <span class="cmp-crit" role="rowheader">What a holder can check</span>
+          <span class="cmp-cell" role="cell" data-col="Rented">Reported emission figures</span>
+          <span class="cmp-cell cmp-cell--own" role="cell" data-col="dotpi">Positions and fees, read off the chain</span>
+        </div>
+        <div class="cmp-row" role="row">
+          <span class="cmp-crit" role="rowheader">What can still go wrong</span>
+          <span class="cmp-cell" role="cell" data-col="Rented">Suppliers leave and emissions dilute</span>
+          <span class="cmp-cell cmp-cell--own" role="cell" data-col="dotpi">Assets fall, ranges go offside, volume dries up</span>
+        </div>
+      </div>
+    </div>
+    <p class="note">The last row is in the table deliberately. A comparison without one would not be much use to anybody.</p>
+  </div>
+</section>
+
+<!-- What anyone can check for themselves. -->
+<section class="beat beat--wide" id="beat-6" data-beat="6" aria-labelledby="t6">
+  <div class="beat-body">
+    <h2 id="t6" class="display" data-kinetic>Everything the<br>treasury holds is<br><em>published.</em></h2>
+    <p class="lede">Owning something only matters if somebody can check it. Every field below is read straight off the chain rather than reported by hand, and that includes the two that make the numbers look worse.</p>
+    <div class="table-scroll">
+      <div class="ledger" role="table" aria-label="What dotpi publishes">
+        <div class="ledger-row ledger-row--head" role="row">
+          <span role="columnheader">Field</span><span role="columnheader">How it is worked out</span><span role="columnheader">Value</span>
+        </div>
+        <div class="ledger-row" role="row">
+          <span role="cell"><b>Treasury NAV</b></span>
+          <span role="cell">Owned positions marked to market at the current tick</span>
+          <span role="cell" class="ledger-val" data-col="Value">$2.41M</span>
+        </div>
+        <div class="ledger-row" role="row">
+          <span role="cell"><b>Fees earned</b></span>
+          <span role="cell">Collected and uncollected, summed across every position</span>
+          <span role="cell" class="ledger-val" data-col="Value">$186,420</span>
+        </div>
+        <div class="ledger-row ledger-row--flag" role="row">
+          <span role="cell"><b>Divergence loss</b></span>
+          <span role="cell">What a position gave up against simply holding the two assets</span>
+          <span role="cell" class="ledger-val" data-col="Value">−$41,200</span>
+        </div>
+        <div class="ledger-row ledger-row--flag" role="row">
+          <span role="cell"><b>Net against holding</b></span>
+          <span role="cell">Fees earned minus divergence loss, which can be negative</span>
+          <span role="cell" class="ledger-val ledger-val--live" data-col="Value">+$145,220</span>
+        </div>
+        <div class="ledger-row" role="row">
+          <span role="cell"><b>Position feed</b></span>
+          <span role="cell">Every deposit, withdrawal and collection, priced at execution</span>
+          <span role="cell" class="ledger-val" data-col="Value">47 events</span>
+        </div>
+        <div class="ledger-row" role="row">
+          <span role="cell"><b>Addresses</b></span>
+          <span role="cell">Contracts, treasury wallet and pools, printed as text</span>
+          <span role="cell" class="ledger-val" data-col="Value">Published</span>
+        </div>
+      </div>
+    </div>
+    <p class="dash-note"><b>The two flagged rows stay in.</b> A treasury that only published the figures flattering to it would not be worth checking, so the ones that count against it are published on the same page as the rest. Full parameter tables, risks and addresses live in the <a href="docs/">technical docs</a>.</p>
+  </div>
+</section>
+
+<!-- Order of work, Ourolayer-style. Not a calendar. -->
+<section class="beat beat--wide" id="beat-7" data-beat="7" aria-labelledby="t7">
+  <div class="beat-body">
+    <h2 id="t7" class="display" data-kinetic>Three things,<br>in <em>order.</em></h2>
+    <p class="lede">Not a schedule. No dates. The order the work is being done in, and this list changes when the work does.</p>
+    <ol class="roadmap" aria-label="Roadmap">
+      <li class="roadmap-item roadmap-item--now">
+        <span class="roadmap-idx" aria-hidden="true">01</span>
+        <div class="roadmap-body">
+          <p class="roadmap-status"><i></i><span>Live</span></p>
+          <h3>The loop</h3>
+          <p>Protocol-owned liquidity. Part of each fee buys a range, the treasury keeps it, and the fees that range earns buy the next one. That mechanism is what this page turns.</p>
+        </div>
+      </li>
+      <li class="roadmap-item roadmap-item--now">
+        <span class="roadmap-idx" aria-hidden="true">02</span>
+        <div class="roadmap-body">
+          <p class="roadmap-status"><i></i><span>Live</span></p>
+          <h3>Live ledger</h3>
+          <p>NAV, fees, divergence and the position feed update in public, read straight off the chain. If the site and the chain disagree, the chain is right.</p>
+        </div>
+      </li>
+      <li class="roadmap-item roadmap-item--next">
+        <span class="roadmap-idx" aria-hidden="true">03</span>
+        <div class="roadmap-body">
+          <p class="roadmap-status"><i></i><span>Next</span></p>
+          <h3>Holder airdrops</h3>
+          <p>A share of fee income lands in wallets that hold through the loop. Nothing to stake, nothing to claim — the payout arrives the way the fee was earned, and every send links to its transaction on the ledger.</p>
+          <ul class="roadmap-chips" aria-label="Airdrop shape">
+            <li>From owned-range fees</li>
+            <li>On-chain, public cycles</li>
+            <li>Hold to receive</li>
+          </ul>
+        </div>
+      </li>
+    </ol>
+    <p class="note">Airdrops are a share of fees already earned. Not a yield promise.</p>
+  </div>
+</section>
+
+<section class="close" id="close" aria-labelledby="tc">
+  <div class="close-body">
+    <h2 id="tc" class="display" data-kinetic>The last step<br>is the first<br>one <em>again.</em></h2>
+    <p class="lede">Part of each fee buys a position, the position earns fees of its own, and some of those buy the next one. Whatever it does gets published, including the parts that went badly.</p>
+    <div class="close-actions">
+      <button class="button" id="restart"><span>Run the loop again</span></button>
+      <p class="gate" id="gate">
+        <span class="gate-dial" aria-hidden="true"><i id="gate-fill"></i></span>
+        <span class="gate-copy">or keep scrolling<b id="cycle" hidden>02</b></span>
+      </p>
+    </div>
+  </div>
+  <dl class="close-facts">
+    <div><dt>The fee</dt><dd>Charged on every trade and split at the moment it is collected.</dd></div>
+    <div><dt>The treasury</dt><dd>Holds the positions it buys. Withdrawal is not part of the design.</dd></div>
+    <div><dt>The ledger</dt><dd>Positions, fees and balances are read off the chain and published.</dd></div>
+    <div><dt>The loop</dt><dd>Fees buy positions, positions earn fees, and the treasury compounds.</dd></div>
+  </dl>
+</section>
+
+</main>
+
+<div class="veil" id="veil" aria-hidden="true"></div>
+
+<footer class="foot">
+  <span class="foot-mark">
+    <svg class="mark-glyph" viewBox="0 0 132 72" aria-hidden="true" focusable="false"><use href="#dotpi-mark"/></svg>
+    <span>dotpi</span>
+  </span>
+  <p>Protocol&#8209;owned liquidity. The fee buys the pool, the treasury keeps it, and the ledger is public. <a href="docs/">Technical docs</a></p>
+  <span class="foot-year">2026</span>
+</footer>
+
+<div class="hud">
+  <p class="hud-orbit"><i>Orbit</i><b id="hud-orbit">000&#176;</b></p>
+  <button class="hud-motion" id="motion" aria-pressed="false">Motion <b>on</b></button>
+</div>
+</body>
+</html>

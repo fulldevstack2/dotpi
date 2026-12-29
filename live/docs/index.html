@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dotpi docs · How it works</title>
+<meta name="description" content="Technical documentation for dotpi. How protocol-owned liquidity is bought from the trading fee, held by the treasury, compounded, and published on chain.">
+<link rel="canonical" href="https://dotpi.xyz/docs/">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#04050a">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="dotpi">
+<meta property="og:title" content="dotpi docs · How it works">
+<meta property="og:description" content="How protocol-owned liquidity is bought from the trading fee, held by the treasury, compounded, and published on chain.">
+<meta property="og:url" content="https://dotpi.xyz/docs/">
+<meta property="og:image" content="https://dotpi.xyz/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="dotpi docs · How it works">
+<meta name="twitter:description" content="How protocol-owned liquidity is bought from the trading fee, held by the treasury, compounded, and published on chain.">
+<meta name="twitter:image" content="https://dotpi.xyz/og.png">
+
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="dotpi-mark" viewBox="0 0 132 72">
+    <circle cx="18" cy="51" r="13" fill="var(--mark-dot,#5ff0d4)"/>
+    <path d="M44 8h82v11H44z M58 19h16l-10 45h-16z M96 19h16v45H96z" fill="var(--mark-pi,#eef1f8)"/>
+  </symbol>
+</svg>
+
+<a class="skip" href="#overview">Skip to contents</a>
+
+<header class="head">
+  <a class="mark" href="../" aria-label="dotpi home">
+    <svg class="mark-glyph" viewBox="0 0 132 72" aria-hidden="true" focusable="false"><use href="#dotpi-mark"/></svg>
+    <span class="mark-word">dotpi</span>
+  </a>
+  <p class="head-kicker">Documentation</p>
+  <div class="head-end">
+    <a class="head-back" href="../"><span>Back to the loop</span></a>
+    <a class="head-buy" href="https://www.letscash.fun/token/0x32e6B8f76A64Deae2a768889eA821cc3ef5D75cc" target="_blank" rel="noopener noreferrer">
+      <span class="head-buy-full">Buy dotpi</span>
+      <span class="head-buy-short">Buy</span>
+      <i aria-hidden="true">↗</i>
+    </a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="toc" aria-label="Contents">
+    <p class="toc-label">Contents</p>
+    <nav>
+      <a href="#overview"><i>01</i><span>Overview</span></a>
+      <a href="#problem"><i>02</i><span>The problem</span></a>
+      <a href="#fee"><i>03</i><span>The fee</span></a>
+      <a href="#split"><i>04</i><span>The split</span></a>
+      <a href="#position"><i>05</i><span>The position</span></a>
+      <a href="#loop"><i>06</i><span>The loop</span></a>
+      <a href="#compare"><i>07</i><span>Renting vs owning</span></a>
+      <a href="#ledger"><i>08</i><span>The ledger</span></a>
+      <a href="#parameters"><i>09</i><span>Parameters</span></a>
+      <a href="#roadmap"><i>10</i><span>Roadmap</span></a>
+      <a href="#limits"><i>11</i><span>What dotpi cannot do</span></a>
+      <a href="#risks"><i>12</i><span>Risks</span></a>
+      <a href="#addresses"><i>13</i><span>Addresses</span></a>
+      <a href="#faq"><i>14</i><span>FAQ</span></a>
+    </nav>
+  </aside>
+
+  <main class="doc">
+    <header class="doc-hero">
+      <p class="eyebrow">Whitepaper · technical docs</p>
+      <h1>How dotpi works.</h1>
+      <p class="lede">The fee buys the pool. Everything below is the mechanism, the parameters, and the parts that can go wrong.</p>
+    </header>
+
+    <section id="overview">
+      <h2>Overview</h2>
+      <p>Most protocols pay outside suppliers to provide liquidity. Those payments are rent: when they stop, the liquidity leaves with them. dotpi holds part of every trading fee back and uses it to buy both sides of a pair, placed in a concentrated range the treasury keeps.</p>
+      <p>Positions earn fees of their own. Some of that income buys the next position. The treasury compounds, and every field that matters is read off the chain and published, including the ones that count against it.</p>
+      <dl class="callouts">
+        <div><dt>Pool fee</dt><dd>0.30%</dd><p>Charged on every trade through the pool</p></div>
+        <div><dt>Fee kept</dt><dd>40%</dd><p>Share held back to buy owned liquidity</p></div>
+        <div><dt>Paid out</dt><dd>60%</dd><p>Share that still leaves as it always did</p></div>
+        <div><dt>Range fees</dt><dd>100%</dd><p>Owned-range income buys the next position</p></div>
+      </dl>
+    </section>
+
+    <section id="problem">
+      <h2>The problem</h2>
+      <p>Rented liquidity works while the emissions keep arriving. The pool is full, spreads are tight, and volume looks healthy. The cost never becomes an asset. When the payments thin out, suppliers leave, and the protocol has nothing left to show for what it spent.</p>
+      <p>The pool itself is fine. It is the cost of keeping it full that never goes away. Protocol-owned liquidity answers that by turning part of the fee into a position the treasury holds, rather than into a payment that vanishes.</p>
+    </section>
+
+    <section id="fee">
+      <h2>The fee</h2>
+      <p>Every swap through a concentrated-liquidity pool charges a fee. In a rented model that fee is treated as an expense and routed out to whoever is being paid to stay. It can equally be read as income: it is the one thing a protocol earns without asking anyone for money.</p>
+      <p>dotpi reads it as income. Nothing else in the mechanism needs capital from elsewhere. The fee is collected at the moment of the swap and split immediately.</p>
+      <dl class="steps">
+        <div><dt>01</dt><dd><b>Trade</b><span>A swap crosses the pool and pays the pool fee.</span></dd></div>
+        <div><dt>02</dt><dd><b>Collect</b><span>The fee is taken at settlement, in the assets the pool holds.</span></dd></div>
+        <div><dt>03</dt><dd><b>Split</b><span>Part is paid out. Part is held back for the treasury.</span></dd></div>
+      </dl>
+    </section>
+
+    <section id="split">
+      <h2>The split</h2>
+      <p>Some of each fee stays in the treasury instead of going out. That kept share buys both sides of a pair and places them between two ticks, which is where the trading actually happens. This is the only decision in the mechanism. Everything after it follows on.</p>
+      <div class="split-viz" aria-hidden="true">
+        <div class="split-bar"><i style="--w:40%"></i><u style="--w:60%"></u></div>
+        <p><b>40% kept</b> buys the range · <span>60% paid out</span></p>
+      </div>
+      <p>The lit arc on the landing page is this kept share. It never closes the ring, because the protocol does not claim to own all of the liquidity, only the part it bought.</p>
+    </section>
+
+    <section id="position">
+      <h2>The position</h2>
+      <p>A concentrated range exists on chain as a position token. It records which pair it covers and the two ticks at its edges. Anyone can trade against the pool. The fees that range earns belong to whoever holds the token.</p>
+      <p>In dotpi that holder is the treasury. Withdrawal of owned positions is not part of the design: the point of buying the liquidity is to keep it.</p>
+      <p class="warn">Holding a range still carries risk. The assets inside can fall in value, and the price can move outside the band the position covers. When that happens the position stops earning until the price returns or the range is moved by governance.</p>
+      <dl class="readout">
+        <div><dt>Form</dt><dd>An on-chain position token</dd></div>
+        <div><dt>Holder</dt><dd>The dotpi treasury</dd></div>
+        <div><dt>Withdrawal</dt><dd>Not part of the design</dd></div>
+      </dl>
+    </section>
+
+    <section id="loop">
+      <h2>The loop</h2>
+      <p>Return has two parts. The first is the share of each fee that was never held back, which goes out the way it always did. The second is the fee income the owned range earns whenever someone trades through it.</p>
+      <p>Some of that second part buys the next position. That is the step that brings the mechanism back to where it began.</p>
+      <dl class="steps">
+        <div><dt>01</dt><dd><b>Fee</b><span>A trade pays the pool fee.</span></dd></div>
+        <div><dt>02</dt><dd><b>Buy</b><span>The kept share buys both sides of a pair.</span></dd></div>
+        <div><dt>03</dt><dd><b>Own</b><span>The treasury holds the position token.</span></dd></div>
+        <div><dt>04</dt><dd><b>Earn</b><span>The range earns fees; some of them buy the next one.</span></dd></div>
+      </dl>
+      <p>Ownership of the range does not depend on either leg of income. Income from it does. When volume cools, the paid-out share thins with it; the owned positions remain, and they keep earning on whatever volume still crosses them.</p>
+    </section>
+
+    <section id="compare">
+      <h2>Renting vs owning</h2>
+      <p>Both models can charge the same fee. What separates them is where that fee ends up.</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Criterion</th><th>Rented liquidity</th><th>dotpi</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Who provides liquidity</th><td>Outside suppliers, while paid</td><td>The protocol, out of its own fee</td></tr>
+            <tr><th scope="row">What the fee buys</th><td>Nothing. It is spent</td><td>A position, held as a token</td></tr>
+            <tr><th scope="row">If payments stop</th><td>The liquidity leaves</td><td>The position stays, because it was bought</td></tr>
+            <tr><th scope="row">What accumulates</th><td>Nothing accumulates</td><td>Range fees buy more of it</td></tr>
+            <tr><th scope="row">What a holder can check</th><td>Reported emission figures</td><td>Positions and fees, read off the chain</td></tr>
+            <tr><th scope="row">What can still go wrong</th><td>Suppliers leave; emissions dilute</td><td>Assets fall; ranges go offside; volume dries up</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="ledger">
+      <h2>The ledger</h2>
+      <p>Owning something only matters if somebody can check it. Every field below is intended to be read straight off the chain rather than reported by hand. The two that make the numbers look worse stay in on purpose.</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Field</th><th>How it is worked out</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Treasury NAV</th><td>Owned positions marked to market at the current tick</td></tr>
+            <tr><th scope="row">Fees earned</th><td>Collected and uncollected, summed across every position</td></tr>
+            <tr class="flag"><th scope="row">Divergence loss</th><td>What a position gave up against simply holding the two assets</td></tr>
+            <tr class="flag"><th scope="row">Net against holding</th><td>Fees earned minus divergence loss, which can be negative</td></tr>
+            <tr><th scope="row">Position feed</th><td>Every deposit, withdrawal and collection, priced at execution</td></tr>
+            <tr><th scope="row">Addresses</th><td>Contracts, treasury wallet and pools, printed as text</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>If a number on this site ever disagrees with the chain, the chain is right.</p>
+    </section>
+
+    <section id="parameters">
+      <h2>Parameters</h2>
+      <p>“Governed” means changeable only by public on-chain governance, and only within the hard bounds the contracts enforce. Figures marked standing are placeholders until the treasury is live.</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Parameter</th><th>Value</th><th>Mutable?</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Pool fee</th><td>0.30%</td><td>Pool creation · standing</td></tr>
+            <tr><th scope="row">Fee kept</th><td>40%</td><td>Protocol policy · standing</td></tr>
+            <tr><th scope="row">Fee paid out</th><td>60%</td><td>Protocol policy · standing</td></tr>
+            <tr><th scope="row">Owned-range fee use</th><td>100% buys next position</td><td>Protocol policy · standing</td></tr>
+            <tr><th scope="row">Position form</th><td>Concentrated range token</td><td>No · by design</td></tr>
+            <tr><th scope="row">Treasury withdrawal</th><td>Not part of the design</td><td>No · by design</td></tr>
+            <tr><th scope="row">Ledger fields</th><td>NAV, fees, divergence, net, feed, addresses</td><td>Published set · standing</td></tr>
+            <tr><th scope="row">Audit</th><td>Pending</td><td>Link appears here when ready</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="roadmap">
+      <h2>Roadmap</h2>
+      <p>Not a schedule. No dates. The order the work is being done in, and this list changes when the work does.</p>
+      <ol class="doc-roadmap">
+        <li>
+          <span>01</span>
+          <div>
+            <p class="tag tag--now">Live</p>
+            <h3>The loop</h3>
+            <p>Protocol-owned liquidity. Part of each fee buys a range, the treasury keeps it, and range fees buy the next one.</p>
+          </div>
+        </li>
+        <li>
+          <span>02</span>
+          <div>
+            <p class="tag tag--now">Live</p>
+            <h3>Live ledger</h3>
+            <p>NAV, fees, divergence and the position feed update in public, read straight off the chain. If the site and the chain disagree, the chain is right.</p>
+          </div>
+        </li>
+        <li class="next">
+          <span>03</span>
+          <div>
+            <p class="tag tag--next">Next</p>
+            <h3>Holder airdrops</h3>
+            <p>A share of fee income lands in wallets that hold through the loop. Nothing to stake or claim. Every send links to its transaction.</p>
+          </div>
+        </li>
+      </ol>
+      <p>Airdrops are a share of fees already earned. Not a yield promise.</p>
+    </section>
+
+    <section id="limits">
+      <h2>What dotpi cannot do</h2>
+      <dl class="limits">
+        <div>
+          <dt>Cannot invent the fee</dt>
+          <dd>Income starts with a trade. No volume means no fee to keep, and nothing to buy with.</dd>
+        </div>
+        <div>
+          <dt>Cannot withdraw owned positions</dt>
+          <dd>Withdrawal is not part of the design. The treasury buys liquidity in order to keep it.</dd>
+        </div>
+        <div>
+          <dt>Cannot hide the bad rows</dt>
+          <dd>Divergence loss and net-against-holding stay on the same page as NAV and fees earned.</dd>
+        </div>
+        <div>
+          <dt>Cannot promise yield</dt>
+          <dd>Owned ranges earn when trades cross them. That income varies and is never guaranteed.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section id="risks">
+      <h2>Risks</h2>
+      <ul class="risks">
+        <li>Asset prices inside a position can fall.</li>
+        <li>The market can trade outside the range, so the position stops earning until price returns or the range is moved.</li>
+        <li>Divergence against simply holding the two assets can exceed fees earned. Net can be negative.</li>
+        <li>Volume can dry up. Both the paid-out share and the owned-range income shrink with it.</li>
+        <li>Smart contracts, oracles and pool venues can fail. Until an audit link appears above, treat the system as unaudited experimental software.</li>
+        <li>If a figure on this site disagrees with the chain, the chain is right.</li>
+      </ul>
+      <p class="warn">Nothing here is a yield promise or financial advice. Do not risk more than you can lose.</p>
+    </section>
+
+    <section id="addresses">
+      <h2>Addresses</h2>
+      <p>Contracts, the treasury wallet and the pools publish here as plain text once they are deployed. Until then the rows stay empty on purpose rather than filled with decoys.</p>
+      <div class="table-scroll">
+        <table class="addr">
+          <thead>
+            <tr><th>Component</th><th>Address</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Treasury</th><td class="pending">Publishes at deploy</td></tr>
+            <tr><th scope="row">Fee splitter</th><td class="pending">Publishes at deploy</td></tr>
+            <tr><th scope="row">Position manager</th><td class="pending">Publishes at deploy</td></tr>
+            <tr><th scope="row">Primary pool</th><td class="pending">Publishes at deploy</td></tr>
+            <tr><th scope="row">Ledger reader</th><td class="pending">Publishes at deploy</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2>FAQ</h2>
+      <div class="faq">
+        <details open>
+          <summary>How is this different from rented liquidity?</summary>
+          <p>Rented models spend the fee to keep suppliers in the pool. When the payments stop, the liquidity leaves. dotpi holds part of the fee back and buys a position the treasury keeps, so ownership does not depend on the next emission round.</p>
+        </details>
+        <details>
+          <summary>Where does the money to buy liquidity come from?</summary>
+          <p>From the trading fee itself. Nothing else in the mechanism needs capital from elsewhere.</p>
+        </details>
+        <details>
+          <summary>What does the treasury actually hold?</summary>
+          <p>On-chain position tokens for concentrated ranges. Each one names the pair and the two ticks it sits between. The fees that range earns belong to the treasury.</p>
+        </details>
+        <details>
+          <summary>Can the treasury withdraw?</summary>
+          <p>No. Withdrawal is not part of the design. The point of buying the liquidity is to keep it.</p>
+        </details>
+        <details>
+          <summary>What gets published?</summary>
+          <p>Treasury NAV, fees earned, divergence loss, net against holding, the position feed, and the addresses. The two flagged rows stay in even when they look bad.</p>
+        </details>
+        <details>
+          <summary>Are the numbers on the homepage live?</summary>
+          <p>Yes. The ledger reads amounts off the chain. If the site and the chain disagree, the chain is right.</p>
+        </details>
+        <details>
+          <summary>Is there a token airdrop?</summary>
+          <p>Holder airdrops are next on the roadmap. A share of fee income from owned ranges will land in wallets that hold through the loop — nothing to stake or claim. Until that ships, the return in this design is the fee income the owned ranges earn, some of which buys the next position.</p>
+        </details>
+      </div>
+    </section>
+
+    <footer class="doc-foot">
+      <p>dotpi is experimental software. Unaudited until an audit link appears in Parameters. The landing page orbits the same loop this document describes.</p>
+      <p><a href="../">Return to the loop</a></p>
+    </footer>
+  </main>
+</div>
+
+<footer class="site-foot">
+  <a class="mark" href="../" aria-label="dotpi home">
+    <svg class="mark-glyph" viewBox="0 0 132 72" aria-hidden="true" focusable="false"><use href="#dotpi-mark"/></svg>
+    <span>dotpi</span>
+  </a>
+  <p>Protocol-owned liquidity. The fee buys the pool, the treasury keeps it, and the ledger is public.</p>
+  <span>2026</span>
+</footer>
+
+<script>
+(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const io = new IntersectionObserver((entries) => {
+    const visible = entries.filter(e => e.isIntersecting).sort((a,b) => b.intersectionRatio - a.intersectionRatio)[0];
+    if (!visible) return;
+    links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + visible.target.id));
+  }, { rootMargin: '-20% 0px -60% 0px', threshold: [0, 0.25, 0.5, 1] });
+  sections.forEach(s => io.observe(s));
+})();
+</script>
+</body>
+</html>
